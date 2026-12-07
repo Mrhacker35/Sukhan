@@ -123,6 +123,15 @@ body.admin-mode #adminPage{display:block}
 body:not(.authenticated):not(.admin-mode) header,body:not(.authenticated):not(.admin-mode) main,body:not(.authenticated):not(.admin-mode) .bottom{display:none}
 @media(max-width:520px){#loginPage{margin:4vh 14px;padding:24px 18px}}
 
+
+.admin-profile{display:flex;align-items:center;gap:13px;margin:12px 0 18px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:16px;direction:rtl}
+.admin-avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#172B3B;color:#D8BC83;display:flex;align-items:center;justify-content:center;font-size:23px;overflow:hidden;border:2px solid var(--gold)}
+.admin-avatar img{width:100%;height:100%;object-fit:cover}
+.admin-profile-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+.admin-display-name{font-size:17px;font-weight:700;color:var(--navy)}
+.admin-username{font:12px Inter,sans-serif;color:var(--muted);direction:ltr;text-align:right}
+.admin-photo-button{margin-right:auto;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card);color:var(--text);font-size:12px;cursor:pointer}
+
 </style>
 </head>
 
@@ -349,7 +358,21 @@ function selectNav(btn){
 function renderAdminPanel(account,email,status,loginForm){
  const wrap=document.createElement("div");
  const heading=document.createElement("h2");heading.textContent="سخن — ایڈمن ڈیش بورڈ";
- const welcome=document.createElement("p");welcome.className="notice";welcome.textContent="یوزر نیم: "+String(email).split(" · ")[0]+" | کتب خانے کے انتظام کا مرکزی پینل";
+ const welcome=document.createElement("div");welcome.className="admin-profile";
+ const avatar=document.createElement("div");avatar.className="admin-avatar";
+ const displayName=String(email||"صارف").split(" · ")[0];
+ const savedPhoto=localStorage.getItem("sukhanAdminPhoto");
+ if(savedPhoto){const img=document.createElement("img");img.src=savedPhoto;img.alt="پروفائل تصویر";avatar.appendChild(img);}
+ else avatar.textContent=displayName.trim().charAt(0)||"س";
+ const profileInfo=document.createElement("div");profileInfo.className="admin-profile-info";
+ const nameLine=document.createElement("div");nameLine.className="admin-display-name";nameLine.textContent=displayName;
+ const usernameLine=document.createElement("div");usernameLine.className="admin-username";usernameLine.textContent="@"+displayName;
+ profileInfo.append(nameLine,usernameLine);
+ const photoInput=document.createElement("input");photoInput.type="file";photoInput.accept="image/*";photoInput.hidden=true;
+ const photoButton=document.createElement("button");photoButton.type="button";photoButton.className="admin-photo-button";photoButton.textContent="تصویر لگائیں";
+ photoButton.onclick=()=>photoInput.click();
+ photoInput.onchange=()=>{const file=photoInput.files&&photoInput.files[0];if(!file)return;if(!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem("sukhanAdminPhoto",reader.result);const img=document.createElement("img");img.src=reader.result;img.alt="پروفائل تصویر";avatar.replaceChildren(img);}catch(e){alert("تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر منتخب کریں۔");}};reader.readAsDataURL(file);};
+ welcome.append(avatar,profileInfo,photoInput,photoButton);
  const stats=document.createElement("div");stats.className="categories";
  [[databasePoets.length,"شعراء"],[databasePoems.length,"شائع شدہ کلام"],["فعال","ایڈمن اکاؤنٹ"]].forEach(([n,label])=>{
   const card=document.createElement("div");card.className="category";card.style.cursor="default";
