@@ -105,10 +105,46 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
   padding:15px;border-radius:14px;
 }
 [dir="ltr"] .verse {font-family:Inter,sans-serif;line-height:1.8}
+
+#loginPage{max-width:460px;margin:7vh auto;padding:28px 22px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 35px rgba(23,43,59,.08)}
+.login-brand{text-align:center;color:var(--navy);font-size:34px;font-weight:700;margin-bottom:4px}
+.login-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
+.login-label{display:block;color:var(--text);font-size:14px;margin:13px 0 7px}
+.login-input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);direction:ltr;text-align:left;outline:none}
+.gmail-field{display:flex;direction:ltr;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gmail-field input{min-width:0;flex:1;border:0;background:transparent;padding:14px;color:var(--text);outline:none;text-align:left}
+.gmail-suffix{padding:0 12px;color:var(--muted);font:14px Inter,sans-serif;white-space:nowrap}
+.login-submit{width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:#172B3B;color:#fff;font-weight:700;cursor:pointer}
+.login-submit:disabled{opacity:.6}
+#loginStatus{min-height:22px;margin-top:12px}
+#adminPage{display:none;max-width:760px;margin:20px auto;padding:16px}
+body.admin-mode header,body.admin-mode main,body.admin-mode .bottom{display:none}
+body.admin-mode #adminPage{display:block}
+body:not(.authenticated):not(.admin-mode) header,body:not(.authenticated):not(.admin-mode) main,body:not(.authenticated):not(.admin-mode) .bottom{display:none}
+@media(max-width:520px){#loginPage{margin:4vh 14px;padding:24px 18px}}
+
 </style>
 </head>
 
 <body>
+<section id="loginPage">
+  <div class="login-brand">سُخن</div>
+  <p class="login-sub">SUKHAN — آپ کے ادبی کتب خانے میں خوش آمدید</p>
+  <form id="standaloneLoginForm">
+    <label class="login-label" for="loginUsername">یوزر نیم (Username) — لازمی</label>
+    <input class="login-input" id="loginUsername" type="text" maxlength="30" autocomplete="username" placeholder="اپنا یوزر نیم لکھیں" required>
+    <label class="login-label" for="loginGmail">جی میل (Gmail)</label>
+    <div class="gmail-field">
+      <input id="loginGmail" type="text" maxlength="11" inputmode="email" autocomplete="email" placeholder="صرف جی میل کا نام لکھیں" required>
+      <span class="gmail-suffix">@gmail.com</span>
+    </div>
+    <label class="login-label" for="loginPassword">پاس ورڈ (Password)</label>
+    <input class="login-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="اپنا پاس ورڈ لکھیں" required>
+    <button class="login-submit" id="loginSubmit" type="submit">لاگ اِن کریں</button>
+    <p id="loginStatus" class="notice" role="status">یوزر نیم، جی میل اور پاس ورڈ درج کریں۔</p>
+  </form>
+</section>
+<section id="adminPage"><div id="standaloneAdminAccount" class="result"></div></section>
 <header>
   <div class="top">
     <div class="brand">سُخن <small>SUKHAN</small></div>
@@ -436,7 +472,52 @@ async function connectSukhanDatabase(){
   status.textContent="ڈیٹابیس کنکشن کی تفصیل: "+detail;
  }
 }
-connectSukhanDatabase();
+
+async function openStandaloneDashboard(user, enteredUsername){
+ document.body.classList.add("admin-mode");
+ document.getElementById("loginPage").hidden=true;
+ const account=document.getElementById("standaloneAdminAccount");
+ account.hidden=false;
+ const status=document.createElement("p");status.className="notice";status.textContent="ایڈمن اکاؤنٹ فعال ہے۔";
+ renderAdminPanel(account, enteredUsername+" · "+user.email, status, document.getElementById("loginPage"));
+}
+document.getElementById("standaloneLoginForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const username=document.getElementById("loginUsername").value.trim();
+ const gmailName=document.getElementById("loginGmail").value.trim().toLowerCase();
+ const password=document.getElementById("loginPassword").value;
+ const status=document.getElementById("loginStatus");
+ const submit=document.getElementById("loginSubmit");
+ if(!username||!gmailName||!password){status.textContent="تینوں خانے پُر کرنا ضروری ہیں۔";return;}
+ if(!/^[a-z0-9._]+$/.test(gmailName)){status.textContent="جی میل میں صرف انگریزی حروف، اعداد، نقطہ یا underscore درج کریں۔";return;}
+ submit.disabled=true;status.textContent="لاگ اِن ہو رہا ہے...";
+ try{
+  const email=gmailName+"@gmail.com";
+  const {data,error}=await sukhSupabase.auth.signInWithPassword({email,password});
+  if(error) throw error;
+  if(data.user?.app_metadata?.role!=="admin"){
+   await sukhSupabase.auth.signOut();
+   throw new Error("یہ اکاؤنٹ ایڈمن کے طور پر مجاز نہیں ہے۔");
+  }
+  const {data:updated,error:updateError}=await sukhSupabase.auth.updateUser({data:{username}});
+  if(updateError) console.warn("Username metadata update:",updateError.message);
+  await openStandaloneDashboard(updated?.user||data.user,username);
+ }catch(error){status.textContent="لاگ اِن ناکام: "+(error.message||"نامعلوم خرابی");}
+ finally{submit.disabled=false;}
+});
+async function initializeSukhan(){
+ await connectSukhanDatabase();
+ const {data}=await sukhSupabase.auth.getSession();
+ const user=data?.session?.user;
+ if(user?.app_metadata?.role==="admin"){
+  const username=user.user_metadata?.username||user.email.split("@")[0];
+  await openStandaloneDashboard(user,username);
+ }else if(user){
+  await sukhSupabase.auth.signOut();
+ }
+}
+initializeSukhan();
 
 </script>
 </body>
