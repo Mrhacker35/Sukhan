@@ -132,6 +132,24 @@ body:not(.authenticated):not(.admin-mode) header,body:not(.authenticated):not(.a
 .admin-username{font:12px Inter,sans-serif;color:var(--muted);direction:ltr;text-align:right}
 .admin-photo-button{margin-right:auto;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card);color:var(--text);font-size:12px;cursor:pointer}
 
+
+/* Responsive admin dashboard refinement */
+#adminPage{max-width:900px;margin:18px auto;padding:16px}
+.admin-dashboard>h2{font-size:23px;margin:8px 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.admin-dashboard .admin-profile{background:var(--card);box-shadow:0 5px 18px rgba(23,43,59,.05)}
+.admin-dashboard .admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-dashboard .admin-stats .category{min-width:0;background:var(--card);box-shadow:0 3px 12px rgba(23,43,59,.04)}
+.admin-dashboard .admin-stats strong{display:block;font:700 22px Inter,sans-serif;color:var(--gold);margin-bottom:5px}
+.admin-dashboard .admin-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}
+.admin-dashboard .admin-nav .category{background:var(--card);border:1px solid var(--line);font-size:14px;min-height:48px;transition:border-color .15s,background .15s}
+.admin-dashboard .admin-nav .category:focus-visible,.admin-dashboard .action:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.admin-dashboard .admin-nav .category:hover{border-color:var(--gold)}
+.admin-dashboard .admin-workspace{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;min-height:150px;box-shadow:0 5px 18px rgba(23,43,59,.04)}
+.admin-dashboard .admin-workspace h2{margin-top:0}
+.admin-dashboard>.notice{padding:10px 12px;background:var(--bg);border-radius:10px}
+.admin-dashboard>.action{margin:5px 4px 5px 0}
+@media(max-width:520px){#adminPage{margin:8px auto;padding:10px}.admin-dashboard .admin-stats{gap:6px}.admin-dashboard .admin-stats .category{padding:10px 4px;font-size:12px}.admin-dashboard .admin-nav{gap:7px}.admin-dashboard .admin-nav .category{font-size:12px;padding:10px 3px}.admin-dashboard .admin-workspace{padding:13px}.admin-profile{gap:9px;padding:11px}.admin-avatar{width:50px;height:50px;flex-basis:50px}.admin-photo-button{padding:7px;font-size:11px}}
+
 </style>
 </head>
 
@@ -356,7 +374,7 @@ function selectNav(btn){
 }
 
 function renderAdminPanel(account,email,status,loginForm){
- const wrap=document.createElement("div");
+ const wrap=document.createElement("div");wrap.className="admin-dashboard";
  const heading=document.createElement("h2");heading.textContent="سخن — ایڈمن ڈیش بورڈ";
  const welcome=document.createElement("div");welcome.className="admin-profile";
  const avatar=document.createElement("div");avatar.className="admin-avatar";
@@ -373,15 +391,15 @@ function renderAdminPanel(account,email,status,loginForm){
  photoButton.onclick=()=>photoInput.click();
  photoInput.onchange=()=>{const file=photoInput.files&&photoInput.files[0];if(!file)return;if(!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem("sukhanAdminPhoto",reader.result);const img=document.createElement("img");img.src=reader.result;img.alt="پروفائل تصویر";avatar.replaceChildren(img);}catch(e){alert("تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر منتخب کریں۔");}};reader.readAsDataURL(file);};
  welcome.append(avatar,profileInfo,photoInput,photoButton);
- const stats=document.createElement("div");stats.className="categories";
+ const stats=document.createElement("div");stats.className="categories admin-stats";
  [[databasePoets.length,"شعراء"],[databasePoems.length,"شائع شدہ کلام"],["فعال","ایڈمن اکاؤنٹ"]].forEach(([n,label])=>{
   const card=document.createElement("div");card.className="category";card.style.cursor="default";
   const strong=document.createElement("strong");strong.textContent=n;
   const small=document.createElement("div");small.textContent=label;
   card.append(strong,small);stats.appendChild(card);
  });
- const tabs=document.createElement("div");tabs.className="categories";tabs.style.margin="16px 0";
- const panel=document.createElement("div");panel.className="result";
+ const tabs=document.createElement("div");tabs.className="categories admin-nav";
+ const panel=document.createElement("div");panel.className="result admin-workspace";
  const makeTab=(label,action)=>{const b=document.createElement("button");b.className="category";b.textContent=label;b.onclick=action;return b;};
  const homeTab=makeTab("⌂ ڈیش بورڈ",()=>showAdminHome(panel));
  const poetTab=makeTab("＋ شعراء",()=>showPoetForm(panel));
