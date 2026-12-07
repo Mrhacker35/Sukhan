@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172B3B">
+<title>سخن | Sukhan</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#F7F3EA;
+  --card:#FFFFFF;
+  --navy:#172B3B;
+  --gold:#B99A60;
+  --text:#292929;
+  --muted:#77736B;
+  --line:#E9E1D2;
+}
+body.dark {
+  --bg:#101D29;
+  --card:#1B2C3B;
+  --navy:#D8BC83;
+  --gold:#D8BC83;
+  --text:#F4F0E8;
+  --muted:#B7B4AD;
+  --line:#354555;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,"Noto Nastaliq Urdu",sans-serif;
+  transition:.2s;
+}
+button,input {font:inherit}
+header {
+  background:#172B3B;
+  color:white;
+  padding:20px 18px 22px;
+  border-radius:0 0 25px 25px;
+}
+.top {display:flex;justify-content:space-between;align-items:center}
+.brand {color:#D8BC83;font-size:30px;font-weight:bold}
+.brand small {display:block;font:600 13px Inter,sans-serif;letter-spacing:2px}
+.icon-btn {
+  background:#294052;color:white;border:1px solid #536474;
+  border-radius:12px;padding:10px;font-size:18px;
+}
+.tagline {font-family:"Noto Nastaliq Urdu";font-size:14px;color:#E8DFC9;margin-top:12px}
+main {max-width:650px;margin:auto;padding:20px 16px 95px}
+h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
+.search {
+  width:100%;padding:14px 16px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);border-radius:14px;
+  outline:none;
+}
+.featured {
+  background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:22px 17px;text-align:center;
+}
+.eyebrow {color:var(--gold);font-size:12px;font-weight:bold}
+.verse {font-family:"Noto Nastaliq Urdu";font-size:20px;line-height:2.2;margin:16px 0}
+.roman {font:14px/1.8 Inter,sans-serif;color:var(--muted);direction:ltr}
+.author {color:var(--gold);font-size:13px;margin:10px}
+.actions {display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.action {
+  background:var(--bg);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:9px 13px;cursor:pointer;font-size:13px;
+}
+.action.active {color:#B45D67}
+.categories {display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.category {
+  background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:13px 5px;text-align:center;
+  color:var(--text);cursor:pointer;font-family:"Noto Nastaliq Urdu";
+}
+.poets {display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.poet {
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:15px;text-align:center;
+  font-family:"Noto Nastaliq Urdu";
+}
+.poet strong {display:block;color:var(--navy);font-size:16px}
+.poet small {color:var(--muted);font:11px Inter}
+.bottom {
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding:12px 4px;
+  z-index:5;
+}
+.bottom button {
+  border:0;background:none;color:var(--muted);font-size:12px;
+  cursor:pointer;
+}
+.bottom button span {display:block;font-size:20px;margin-bottom:3px}
+.bottom button.selected {color:var(--gold)}
+.notice {color:var(--muted);font-size:12px;line-height:1.8}
+#results {display:grid;gap:10px}
+.result {
+  background:var(--card);border:1px solid var(--line);
+  padding:15px;border-radius:14px;
+}
+[dir="ltr"] .verse {font-family:Inter,sans-serif;line-height:1.8}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="top">
+    <div class="brand">سُخن <small>SUKHAN</small></div>
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Change theme">☼ / ☾</button>
+  </div>
+  <div class="tagline">لفظوں میں احساس، احساس میں زندگی</div>
+</header>
+
+<main>
+  <input class="search" id="search" placeholder="شاعر یا شاعری تلاش کریں..." oninput="searchPoetry()">
+
+  <section id="home">
+    <h2>آج کا انتخاب</h2>
+    <div class="featured">
+      <div class="eyebrow">شعرِ امروز</div>
+      <div class="verse" id="featuredVerse">
+        لفظوں سے کبھی دل کی صدا بھی سن لیا کرو
+        <br>خاموشیوں میں چھپی باتیں بھی پڑھ لیا کرو
+      </div>
+      <div class="roman" id="featuredRoman">
+        Lafzon se kabhi dil ki sada bhi sun liya karo
+      </div>
+      <div class="author">نمونہ کلام — غیر منسوب</div>
+      <div class="actions">
+        <button class="action" onclick="toggleRoman()">اردو / Roman</button>
+        <button class="action" onclick="favoriteFeatured()">♡ پسندیدہ</button>
+        <button class="action" onclick="shareFeatured()">↗ شیئر</button>
+        <button class="action" onclick="makeImage()">▧ تصویری کارڈ</button>
+      </div>
+    </div>
+
+    <h2>شاعری کے موضوعات</h2>
+    <div class="categories">
+      <button class="category" onclick="showCategory('محبت')">محبت</button>
+      <button class="category" onclick="showCategory('جدائی')">جدائی</button>
+      <button class="category" onclick="showCategory('اداسی')">اداسی</button>
+      <button class="category" onclick="showCategory('زندگی')">زندگی</button>
+      <button class="category" onclick="showCategory('فلسفہ')">فلسفہ</button>
+      <button class="category" onclick="showCategory('امید')">امید</button>
+    </div>
+
+    <h2>منتخب شعراء</h2>
+    <div class="poets">
+      <div class="poet"><strong>احمد فراز</strong><small>Ahmad Faraz</small></div>
+      <div class="poet"><strong>پروین شاکر</strong><small>Parveen Shakir</small></div>
+      <div class="poet"><strong>جون ایلیا</strong><small>Jaun Elia</small></div>
+      <div class="poet"><strong>مرزا غالب</strong><small>Mirza Ghalib</small></div>
+      <div class="poet"><strong>فیض احمد فیض</strong><small>Faiz Ahmed Faiz</small></div>
+      <div class="poet"><strong>احمد ندیم قاسمی</strong><small>Ahmad Nadeem Qasmi</small></div>
+    </div>
+    <p class="notice">شعراء کے نام ابتدائی فہرست ہیں۔ ان کا مستند کلام اور حوالہ جات تصدیق کے بعد شامل کیے جائیں گے۔</p>
+  </section>
+
+  <section id="other" hidden>
+    <h2 id="otherTitle">شاعری</h2>
+    <div id="results"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="selected" onclick="goHome(this)"><span>⌂</span>ہوم</button>
+  <button onclick="showAll(this)"><span>▤</span>شاعری</button>
+  <button onclick="showPoets(this)"><span>♙</span>شعراء</button>
+  <button onclick="showFavorites(this)"><span>♡</span>پسندیدہ</button>
+  <button onclick="showSettings(this)"><span>⚙</span>ترتیبات</button>
+</nav>
+
+<script>
+const sample = [
+  {title:"نمونہ کلام",urdu:"لفظوں سے کبھی دل کی صدا بھی سن لیا کرو",roman:"Lafzon se kabhi dil ki sada bhi sun liya karo",category:"محبت",source:"غیر منسوب نمونہ"},
+  {title:"نمونہ کلام",urdu:"ہر نئی صبح امید کا پیغام لاتی ہے",roman:"Har nai subah umeed ka paigham lati hai",category:"امید",source:"غیر منسوب نمونہ"},
+  {title:"نمونہ کلام",urdu:"کچھ راستے انسان کو خود سے ملاتے ہیں",roman:"Kuch raste insan ko khud se milate hain",category:"زندگی",source:"غیر منسوب نمونہ"}
+];
+
+let romanMode=false;
+let favorites=JSON.parse(localStorage.getItem("sukhanFav")||"[]");
+
+function toggleTheme(){
+ document.body.classList.toggle("dark");
+ localStorage.setItem("sukhanTheme",document.body.classList.contains("dark")?"dark":"light");
+}
+if(localStorage.getItem("sukhanTheme")==="dark") document.body.classList.add("dark");
+
+function toggleRoman(){
+ romanMode=!romanMode;
+ document.getElementById("featuredVerse").style.display=romanMode?"none":"block";
+ document.getElementById("featuredRoman").style.display=romanMode?"block":"none";
+}
+function favoriteFeatured(){
+ const v="featured";
+ favorites.includes(v)?favorites=favorites.filter(x=>x!==v):favorites.push(v);
+ localStorage.setItem("sukhanFav",JSON.stringify(favorites));
+ alert(favorites.includes(v)?"پسندیدہ میں محفوظ ہوگیا":"پسندیدہ سے ہٹا دیا گیا");
+}
+function shareFeatured(){
+ const text="سُخن | Sukhan\nلفظوں سے کبھی دل کی صدا بھی سن لیا کرو\nخاموشیوں میں چھپی باتیں بھی پڑھ لیا کرو\n— غیر منسوب نمونہ کلام";
+ if(navigator.share) navigator.share({title:"Sukhan",text});
+ else if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>alert("متن کاپی ہوگیا"));
+ else alert(text);
+}
+function makeImage(){
+ const c=document.createElement("canvas");
+ c.width=900;c.height=650;
+ const x=c.getContext("2d");
+ x.fillStyle="#172B3B";x.fillRect(0,0,900,650);
+ x.strokeStyle="#B99A60";x.lineWidth=5;x.strokeRect(35,35,830,580);
+ x.fillStyle="#D8BC83";x.textAlign="center";
+ x.font="bold 48px sans-serif";x.fillText("سُخن | SUKHAN",450,145);
+ x.fillStyle="#FFFFFF";x.font="34px sans-serif";
+ x.fillText("لفظوں سے کبھی دل کی صدا بھی سن لیا کرو",450,300);
+ x.fillText("خاموشیوں میں چھپی باتیں بھی پڑھ لیا کرو",450,380);
+ x.fillStyle="#D8BC83";x.font="23px sans-serif";
+ x.fillText("غیر منسوب نمونہ کلام",450,500);
+ const a=document.createElement("a");
+ a.download="Sukhan-Poetry.png";a.href=c.toDataURL("image/png");a.click();
+}
+function showItems(title,items){
+ document.getElementById("home").hidden=true;
+ document.getElementById("other").hidden=false;
+ document.getElementById("otherTitle").textContent=title;
+ const box=document.getElementById("results");box.innerHTML="";
+ if(!items.length){box.textContent="ابھی یہاں کوئی مواد موجود نہیں۔";return;}
+ items.forEach(item=>{
+  const d=document.createElement("div");d.className="result";
+  d.innerHTML="<b>"+item.title+"</b><p>"+item.urdu+"</p><small>"+item.category+" · "+item.source+"</small>";
+  box.appendChild(d);
+ });
+}
+function goHome(btn){
+ document.getElementById("home").hidden=false;
+ document.getElementById("other").hidden=true;
+ selectNav(btn);
+}
+function showAll(btn){showItems("تمام شاعری",sample);selectNav(btn)}
+function showPoets(btn){
+ showItems("شعراء",[]);
+ document.getElementById("results").innerHTML="<p>شعراء کی مستند فہرست اور تعارف جلد شامل ہوں گے۔</p>";
+ selectNav(btn);
+}
+function showFavorites(btn){
+ const items=favorites.includes("featured")?[{title:"آج کا انتخاب",urdu:"لفظوں سے کبھی دل کی صدا بھی سن لیا کرو",category:"پسندیدہ",source:"غیر منسوب نمونہ"}]:[];
+ showItems("پسندیدہ اشعار",items);selectNav(btn);
+}
+function showSettings(btn){
+ showItems("ترتیبات",[]);
+ document.getElementById("results").innerHTML='<button class="action" onclick="toggleTheme()">تھیم تبدیل کریں</button><button class="action" onclick="toggleRoman()">اردو / Roman Urdu</button>';
+ selectNav(btn);
+}
+function showCategory(category){
+ showItems(category,sample.filter(x=>x.category===category));
+}
+function searchPoetry(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ if(!q){goHome(document.querySelector(".bottom button"));return;}
+ showItems("تلاش کے نتائج",sample.filter(x=>(x.urdu+x.roman+x.category).toLowerCase().includes(q)));
+}
+function selectNav(btn){
+ document.querySelectorAll(".bottom button").forEach(b=>b.classList.remove("selected"));
+ btn.classList.add("selected");
+}
+</script>
+</body>
+</html>
