@@ -161,10 +161,7 @@ body:not(.authenticated):not(.admin-mode) header,body:not(.authenticated):not(.a
     <label class="login-label" for="loginUsername">یوزر نیم (Username) — لازمی</label>
     <input class="login-input" id="loginUsername" type="text" maxlength="30" autocomplete="username" placeholder="اپنا یوزر نیم لکھیں" required>
     <label class="login-label" for="loginGmail">جی میل (Gmail)</label>
-    <div class="gmail-field">
-      <input id="loginGmail" type="text" inputmode="email" autocomplete="email" placeholder="صرف جی میل کا نام لکھیں" required>
-      <span class="gmail-suffix">@gmail.com</span>
-    </div>
+    <input class="login-input" id="loginGmail" type="email" inputmode="email" autocomplete="email" placeholder="مکمل Gmail درج کریں (example@gmail.com)" required>
     <label class="login-label" for="loginPassword">پاس ورڈ (Password)</label>
     <input class="login-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="اپنا پاس ورڈ لکھیں" required>
     <button class="login-submit" id="loginSubmit" type="submit">لاگ اِن کریں</button>
@@ -402,11 +399,11 @@ function renderAdminPanel(account,email,status,loginForm){
  const panel=document.createElement("div");panel.className="result admin-workspace";
  const makeTab=(label,action)=>{const b=document.createElement("button");b.className="category";b.textContent=label;b.onclick=action;return b;};
  const homeTab=makeTab("⌂ ڈیش بورڈ",()=>showAdminHome(panel));
- const poetTab=makeTab("＋ شعراء",()=>showPoetForm(panel));
- const poemTab=makeTab("＋ شاعری",()=>showPoemForm(panel));
- const booksTab=makeTab("▤ کتابیں",()=>showAdminPlaceholder(panel,"کتابوں کا انتظام","کتاب شامل کرنے، ترمیم اور فہرست کا ماڈیول اگلے مرحلے میں ڈیٹابیس کے اصل کالمز کے مطابق جوڑا جائے گا۔"));
- const publishTab=makeTab("✓ اشاعت",()=>showAdminPlaceholder(panel,"اشاعت کا انتظام","یہاں غیر شائع شدہ مواد کی جانچ، حقوق کی تصدیق اور اشاعت کا نظام اگلے مرحلے میں شامل ہوگا۔"));
- const usersTab=makeTab("♙ صارفین",()=>showAdminPlaceholder(panel,"صارفین کا انتظام","صارفین کے اکاؤنٹس اور اختیارات کا انتظام بعد کے مرحلے میں شامل ہوگا۔"));
+ const poetTab=makeTab("شعراء",()=>showPoetForm(panel));
+ const poemTab=makeTab("شاعری",()=>showPoemForm(panel));
+ const booksTab=makeTab("کتابیں",()=>showAdminPlaceholder(panel,"کتابوں کا انتظام","کتاب شامل کرنے، ترمیم اور فہرست کا ماڈیول اگلے مرحلے میں ڈیٹابیس کے اصل کالمز کے مطابق جوڑا جائے گا۔"));
+ const publishTab=makeTab("اشاعت",()=>showAdminPlaceholder(panel,"اشاعت کا انتظام","یہاں غیر شائع شدہ مواد کی جانچ، حقوق کی تصدیق اور اشاعت کا نظام اگلے مرحلے میں شامل ہوگا۔"));
+ const usersTab=makeTab("صارفین",()=>showAdminPlaceholder(panel,"صارفین کا انتظام","صارفین کے اکاؤنٹس اور اختیارات کا انتظام بعد کے مرحلے میں شامل ہوگا۔"));
  const refresh=document.createElement("button");refresh.className="action";refresh.textContent="مواد تازہ کریں";
  const logout=document.createElement("button");logout.type="button";logout.className="action";logout.textContent="لاگ آؤٹ";
  logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;document.body.classList.remove("admin-mode");document.getElementById("loginPage").hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
@@ -526,24 +523,24 @@ document.getElementById("standaloneLoginForm").addEventListener("submit",async e
  event.preventDefault();
  const form=event.currentTarget;
  const username=document.getElementById("loginUsername").value.trim();
- const gmailName=document.getElementById("loginGmail").value.trim().toLowerCase();
+ const email=document.getElementById("loginGmail").value.trim().toLowerCase();
  const password=document.getElementById("loginPassword").value;
  const status=document.getElementById("loginStatus");
  const submit=document.getElementById("loginSubmit");
- if(!username||!gmailName||!password){status.textContent="تینوں خانے پُر کرنا ضروری ہیں۔";return;}
- if(!/^[a-z0-9._]+$/.test(gmailName)){status.textContent="جی میل میں صرف انگریزی حروف، اعداد، نقطہ یا underscore درج کریں۔";return;}
+ if(!username||!email||!password){status.textContent="تینوں خانے پُر کرنا ضروری ہیں۔";return;}
+ if(!/^[^\s@]+@gmail\.com$/i.test(email)){status.textContent="براہِ کرم مکمل Gmail درج کریں، مثلاً name@gmail.com۔";return;}
+ if(submit.disabled)return;
  submit.disabled=true;status.textContent="لاگ اِن ہو رہا ہے...";
  try{
-  const email=gmailName+"@gmail.com";
   const {data,error}=await sukhSupabase.auth.signInWithPassword({email,password});
   if(error) throw error;
   if(data.user?.app_metadata?.role!=="admin"){
    await sukhSupabase.auth.signOut();
    throw new Error("یہ اکاؤنٹ ایڈمن کے طور پر مجاز نہیں ہے۔");
   }
-  const {data:updated,error:updateError}=await sukhSupabase.auth.updateUser({data:{username}});
-  if(updateError) console.warn("Username metadata update:",updateError.message);
-  await openStandaloneDashboard(updated?.user||data.user,username);
+  await openStandaloneDashboard(data.user,username);
+  // Save the display username without delaying the successful login screen.
+  sukhSupabase.auth.updateUser({data:{username}}).catch(error=>console.warn("Username metadata update:",error.message));
  }catch(error){status.textContent="لاگ اِن ناکام: "+(error.message||"نامعلوم خرابی");}
  finally{submit.disabled=false;}
 });
