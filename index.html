@@ -349,7 +349,7 @@ function selectNav(btn){
 function renderAdminPanel(account,email,status,loginForm){
  const wrap=document.createElement("div");
  const heading=document.createElement("h2");heading.textContent="سخن — ایڈمن ڈیش بورڈ";
- const welcome=document.createElement("p");welcome.className="notice";welcome.textContent="لاگ اِن: "+email+" | کتب خانے کے انتظام کا مرکزی پینل";
+ const welcome=document.createElement("p");welcome.className="notice";welcome.textContent="یوزر نیم: "+String(email).split(" · ")[0]+" | کتب خانے کے انتظام کا مرکزی پینل";
  const stats=document.createElement("div");stats.className="categories";
  [[databasePoets.length,"شعراء"],[databasePoems.length,"شائع شدہ کلام"],["فعال","ایڈمن اکاؤنٹ"]].forEach(([n,label])=>{
   const card=document.createElement("div");card.className="category";card.style.cursor="default";
