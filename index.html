@@ -305,7 +305,8 @@ async function connectSukhanDatabase(){
    : "ڈیٹابیس منسلک ہے۔ ابھی کوئی شائع شدہ اور اجازت یافتہ کلام موجود نہیں۔";
  }catch(error){
   console.error("Sukhan database connection error:",error);
-  status.textContent="ڈیٹابیس سے رابطہ نہیں ہو سکا۔ Supabase URL، Publishable Key اور RLS پالیسی چیک کرنا ہوگی۔";
+  const detail=error && error.message ? error.message : String(error);
+  status.textContent="ڈیٹابیس کنکشن کی تفصیل: "+detail;
  }
 }
 connectSukhanDatabase();
