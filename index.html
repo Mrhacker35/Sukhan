@@ -368,7 +368,7 @@ function renderAdminPanel(account,email,status,loginForm){
  const usersTab=makeTab("♙ صارفین",()=>showAdminPlaceholder(panel,"صارفین کا انتظام","صارفین کے اکاؤنٹس اور اختیارات کا انتظام بعد کے مرحلے میں شامل ہوگا۔"));
  const refresh=document.createElement("button");refresh.className="action";refresh.textContent="مواد تازہ کریں";
  const logout=document.createElement("button");logout.type="button";logout.className="action";logout.textContent="لاگ آؤٹ";
- logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;loginForm.hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
+ logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;document.body.classList.remove("admin-mode");document.getElementById("loginPage").hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
  refresh.onclick=async()=>{refresh.disabled=true;await connectSukhanDatabase();renderAdminPanel(account,email,status,loginForm);};
  const note=document.createElement("p");note.className="notice";note.textContent="اہم: مواد پہلے غیر شائع شدہ محفوظ ہوگا۔ صرف تصدیق شدہ حوالہ اور اشاعتی اجازت کے بعد اسے شائع کیا جائے گا۔";
  tabs.append(homeTab,poetTab,poemTab,booksTab,publishTab,usersTab);
