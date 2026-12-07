@@ -313,29 +313,45 @@ function selectNav(btn){
 function renderAdminPanel(account,email,status,loginForm){
  const wrap=document.createElement("div");
  const heading=document.createElement("h2");heading.textContent="سخن — ایڈمن ڈیش بورڈ";
- const welcome=document.createElement("p");welcome.className="notice";welcome.textContent="لاگ اِن: "+email+" | یہاں سے کتب خانے کا مواد منظم کریں۔";
+ const welcome=document.createElement("p");welcome.className="notice";welcome.textContent="لاگ اِن: "+email+" | کتب خانے کے انتظام کا مرکزی پینل";
  const stats=document.createElement("div");stats.className="categories";
- [[databasePoets.length,"شعراء"],[databasePoems.length,"شائع شدہ کلام"],["محفوظ","ڈیٹابیس"]].forEach(([n,label])=>{
+ [[databasePoets.length,"شعراء"],[databasePoems.length,"شائع شدہ کلام"],["فعال","ایڈمن اکاؤنٹ"]].forEach(([n,label])=>{
   const card=document.createElement("div");card.className="category";card.style.cursor="default";
   const strong=document.createElement("strong");strong.textContent=n;
   const small=document.createElement("div");small.textContent=label;
   card.append(strong,small);stats.appendChild(card);
  });
- const tabs=document.createElement("div");tabs.className="actions";tabs.style.margin="16px 0";
- const poetTab=document.createElement("button");poetTab.className="action";poetTab.textContent="＋ نیا شاعر";
- const poemTab=document.createElement("button");poemTab.className="action";poemTab.textContent="＋ نیا کلام";
- const refresh=document.createElement("button");refresh.className="action";refresh.textContent="مواد تازہ کریں";
+ const tabs=document.createElement("div");tabs.className="categories";tabs.style.margin="16px 0";
  const panel=document.createElement("div");panel.className="result";
+ const makeTab=(label,action)=>{const b=document.createElement("button");b.className="category";b.textContent=label;b.onclick=action;return b;};
+ const homeTab=makeTab("⌂ ڈیش بورڈ",()=>showAdminHome(panel));
+ const poetTab=makeTab("＋ شعراء",()=>showPoetForm(panel));
+ const poemTab=makeTab("＋ شاعری",()=>showPoemForm(panel));
+ const booksTab=makeTab("▤ کتابیں",()=>showAdminPlaceholder(panel,"کتابوں کا انتظام","کتاب شامل کرنے، ترمیم اور فہرست کا ماڈیول اگلے مرحلے میں ڈیٹابیس کے اصل کالمز کے مطابق جوڑا جائے گا۔"));
+ const publishTab=makeTab("✓ اشاعت",()=>showAdminPlaceholder(panel,"اشاعت کا انتظام","یہاں غیر شائع شدہ مواد کی جانچ، حقوق کی تصدیق اور اشاعت کا نظام اگلے مرحلے میں شامل ہوگا۔"));
+ const usersTab=makeTab("♙ صارفین",()=>showAdminPlaceholder(panel,"صارفین کا انتظام","صارفین کے اکاؤنٹس اور اختیارات کا انتظام بعد کے مرحلے میں شامل ہوگا۔"));
+ const refresh=document.createElement("button");refresh.className="action";refresh.textContent="مواد تازہ کریں";
  const logout=document.createElement("button");logout.type="button";logout.className="action";logout.textContent="لاگ آؤٹ";
  logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;loginForm.hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
- poetTab.onclick=()=>showPoetForm(panel);
- poemTab.onclick=()=>showPoemForm(panel);
  refresh.onclick=async()=>{refresh.disabled=true;await connectSukhanDatabase();renderAdminPanel(account,email,status,loginForm);};
- const note=document.createElement("p");note.className="notice";note.textContent="نیا شامل کیا گیا مواد پہلے غیر شائع شدہ رہے گا۔ حوالہ اور اشاعتی اجازت کی تصدیق کے بعد ہی اسے شائع کریں۔";
- wrap.append(heading,welcome,stats,tabs,panel,note,logout);
- tabs.append(poetTab,poemTab,refresh);
+ const note=document.createElement("p");note.className="notice";note.textContent="اہم: مواد پہلے غیر شائع شدہ محفوظ ہوگا۔ صرف تصدیق شدہ حوالہ اور اشاعتی اجازت کے بعد اسے شائع کیا جائے گا۔";
+ tabs.append(homeTab,poetTab,poemTab,booksTab,publishTab,usersTab);
+ wrap.append(heading,welcome,stats,tabs,panel,note,refresh,logout);
  account.replaceChildren(wrap);
- showPoetForm(panel);
+ showAdminHome(panel);
+}
+function showAdminHome(panel){
+ panel.replaceChildren();
+ const h=document.createElement("h2");h.textContent="خوش آمدید — سخن ایڈمن";
+ const p=document.createElement("p");p.textContent="یہ آپ کے ڈیجیٹل ادبی کتب خانے کا انتظامی مرکز ہے۔";
+ const list=document.createElement("p");list.className="notice";list.textContent="شعراء اور شاعری کے بنیادی فارم دستیاب ہیں۔ کتابیں، اشاعت، صارفین اور مزید انتظامی سہولیات مرحلہ وار شامل ہوں گی۔";
+ panel.append(h,p,list);
+}
+function showAdminPlaceholder(panel,title,description){
+ panel.replaceChildren();
+ const h=document.createElement("h2");h.textContent=title;
+ const p=document.createElement("p");p.className="notice";p.textContent=description;
+ panel.append(h,p);
 }
 
 function showPoetForm(panel){
