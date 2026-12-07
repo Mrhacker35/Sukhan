@@ -264,7 +264,41 @@ function showFavorites(btn){
 }
 function showSettings(btn){
  showItems("ترتیبات",[]);
- document.getElementById("results").innerHTML='<button class="action" onclick="toggleTheme()">تھیم تبدیل کریں</button><button class="action" onclick="toggleRoman()">اردو / Roman Urdu</button>';
+ const box=document.getElementById("results");
+ const themeBtn=document.createElement("button");
+ themeBtn.className="action";themeBtn.textContent="تھیم تبدیل کریں";themeBtn.onclick=toggleTheme;
+ const romanBtn=document.createElement("button");
+ romanBtn.className="action";romanBtn.textContent="اردو / Roman Urdu";romanBtn.onclick=toggleRoman;
+ box.append(themeBtn,romanBtn);
+ const divider=document.createElement("h2");divider.textContent="ایڈمن لاگ اِن";box.appendChild(divider);
+ const status=document.createElement("p");status.id="authStatus";status.className="notice";status.textContent="ایڈمن اکاؤنٹ سے لاگ اِن کریں۔";box.appendChild(status);
+ const form=document.createElement("form");form.id="adminLoginForm";
+ form.style.display="grid";form.style.gap="10px";
+ const email=document.createElement("input");email.type="email";email.autocomplete="username";email.required=true;email.placeholder="ای میل";email.className="search";
+ const password=document.createElement("input");password.type="password";password.autocomplete="current-password";password.required=true;password.placeholder="پاس ورڈ";password.className="search";
+ const submit=document.createElement("button");submit.type="submit";submit.className="action";submit.textContent="لاگ اِن کریں";
+ form.append(email,password,submit);box.appendChild(form);
+ const account=document.createElement("div");account.id="adminAccount";account.className="result";account.hidden=true;box.appendChild(account);
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();submit.disabled=true;status.textContent="لاگ اِن ہو رہا ہے...";
+  try{
+   const {data,error}=await sukhSupabase.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+   if(error) throw error;
+   if(data.user?.app_metadata?.role!=="admin"){
+    status.textContent="یہ اکاؤنٹ ایڈمن کے طور پر مجاز نہیں ہے۔";
+    await sukhSupabase.auth.signOut();
+    return;
+   }
+   status.textContent="ایڈمن لاگ اِن کامیاب ہوگیا۔";
+   form.hidden=true;account.hidden=false;
+   const who=document.createElement("p");who.textContent="لاگ اِن: "+(data.user.email||"ایڈمن");
+   const ready=document.createElement("p");ready.textContent="ایڈمن رسائی تصدیق ہوگئی۔ اگلے مرحلے میں مواد شامل کرنے کا پینل بنایا جائے گا۔";
+   const logout=document.createElement("button");logout.type="button";logout.className="action";logout.textContent="لاگ آؤٹ";
+   logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;form.hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
+   account.replaceChildren(who,ready,logout);
+  }catch(error){status.textContent="لاگ اِن ناکام: "+(error.message||"نامعلوم خرابی");}
+  finally{submit.disabled=false;}
+ });
  selectNav(btn);
 }
 function showCategory(category){
