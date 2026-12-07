@@ -119,6 +119,7 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
 
 <main>
   <input class="search" id="search" placeholder="شاعر یا شاعری تلاش کریں..." oninput="searchPoetry()">
+  <p id="dbStatus" class="notice" role="status">سخن کے کتب خانے سے رابطہ ہو رہا ہے...</p>
 
   <section id="home">
     <h2>آج کا انتخاب</h2>
@@ -176,7 +177,14 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
   <button onclick="showSettings(this)"><span>⚙</span>ترتیبات</button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUKHAN_SUPABASE_URL = "https://zhnkleutuvakbcskysru.supabase.co";
+const SUKHAN_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_naIedsivxuCwdSRFbQ6A-Q_nvqFgdVG";
+const sukhSupabase = window.supabase.createClient(SUKHAN_SUPABASE_URL, SUKHAN_SUPABASE_PUBLISHABLE_KEY);
+let databasePoems = [];
+let databasePoets = [];
+
 const sample = [
   {title:"نمونہ کلام",urdu:"لفظوں سے کبھی دل کی صدا بھی سن لیا کرو",roman:"Lafzon se kabhi dil ki sada bhi sun liya karo",category:"محبت",source:"غیر منسوب نمونہ"},
   {title:"نمونہ کلام",urdu:"ہر نئی صبح امید کا پیغام لاتی ہے",roman:"Har nai subah umeed ka paigham lati hai",category:"امید",source:"غیر منسوب نمونہ"},
@@ -233,8 +241,10 @@ function showItems(title,items){
  if(!items.length){box.textContent="ابھی یہاں کوئی مواد موجود نہیں۔";return;}
  items.forEach(item=>{
   const d=document.createElement("div");d.className="result";
-  d.innerHTML="<b>"+item.title+"</b><p>"+item.urdu+"</p><small>"+item.category+" · "+item.source+"</small>";
-  box.appendChild(d);
+  const heading=document.createElement("b");heading.textContent=item.title || "بلا عنوان";
+  const body=document.createElement("p");body.textContent=item.urdu || "";body.style.whiteSpace="pre-line";
+  const meta=document.createElement("small");meta.textContent=[item.poet || "",item.category || "",item.source || ""].filter(Boolean).join(" · ");
+  d.append(heading,body,meta);box.appendChild(d);
  });
 }
 function goHome(btn){
@@ -242,7 +252,7 @@ function goHome(btn){
  document.getElementById("other").hidden=true;
  selectNav(btn);
 }
-function showAll(btn){showItems("تمام شاعری",sample);selectNav(btn)}
+function showAll(btn){showItems("تمام شاعری",databasePoems.length?databasePoems:sample);selectNav(btn)}
 function showPoets(btn){
  showItems("شعراء",[]);
  document.getElementById("results").innerHTML="<p>شعراء کی مستند فہرست اور تعارف جلد شامل ہوں گے۔</p>";
@@ -258,17 +268,48 @@ function showSettings(btn){
  selectNav(btn);
 }
 function showCategory(category){
- showItems(category,sample.filter(x=>x.category===category));
+ showItems(category,(databasePoems.length?databasePoems:sample).filter(x=>x.category===category));
 }
 function searchPoetry(){
  const q=document.getElementById("search").value.trim().toLowerCase();
  if(!q){goHome(document.querySelector(".bottom button"));return;}
- showItems("تلاش کے نتائج",sample.filter(x=>(x.urdu+x.roman+x.category).toLowerCase().includes(q)));
+ showItems("تلاش کے نتائج",(databasePoems.length?databasePoems:sample).filter(x=>(x.urdu+" "+x.roman+" "+x.category+" "+x.poet).toLowerCase().includes(q)));
 }
 function selectNav(btn){
  document.querySelectorAll(".bottom button").forEach(b=>b.classList.remove("selected"));
  btn.classList.add("selected");
 }
+
+async function connectSukhanDatabase(){
+ const status=document.getElementById("dbStatus");
+ try{
+  const [poemResult,poetResult]=await Promise.all([
+   sukhSupabase.from("poems").select("id,poet_id,title,poem_type,content,source_reference,rights_status,is_published").eq("is_published",true).in("rights_status",["licensed","public_domain"]).order("created_at",{ascending:false}),
+   sukhSupabase.from("poets").select("id,name").eq("is_published",true).order("name")
+  ]);
+  if(poemResult.error) throw poemResult.error;
+  if(poetResult.error) throw poetResult.error;
+  databasePoets=poetResult.data || [];
+  const poetNames=new Map(databasePoets.map(p=>[p.id,p.name]));
+  databasePoems=(poemResult.data || []).map(p=>({
+   id:p.id,
+   title:p.title,
+   urdu:p.content,
+   roman:"",
+   category:p.poem_type,
+   poet:poetNames.get(p.poet_id) || "",
+   source:p.source_reference || (p.rights_status==="public_domain"?"عوامی ملکیت":"اجازت یافتہ کلام")
+  }));
+  status.textContent=databasePoems.length
+   ? "ڈیٹابیس منسلک ہے — "+databasePoems.length+" مستند/اجازت یافتہ کلام دستیاب ہیں۔"
+   : "ڈیٹابیس منسلک ہے۔ ابھی کوئی شائع شدہ اور اجازت یافتہ کلام موجود نہیں۔";
+ }catch(error){
+  console.error("Sukhan database connection error:",error);
+  status.textContent="ڈیٹابیس سے رابطہ نہیں ہو سکا۔ Supabase URL، Publishable Key اور RLS پالیسی چیک کرنا ہوگی۔";
+ }
+}
+connectSukhanDatabase();
+
 </script>
 </body>
 </html>
