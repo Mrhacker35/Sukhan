@@ -291,11 +291,7 @@ function showSettings(btn){
    }
    status.textContent="ایڈمن لاگ اِن کامیاب ہوگیا۔";
    form.hidden=true;account.hidden=false;
-   const who=document.createElement("p");who.textContent="لاگ اِن: "+(data.user.email||"ایڈمن");
-   const ready=document.createElement("p");ready.textContent="ایڈمن رسائی تصدیق ہوگئی۔ اگلے مرحلے میں مواد شامل کرنے کا پینل بنایا جائے گا۔";
-   const logout=document.createElement("button");logout.type="button";logout.className="action";logout.textContent="لاگ آؤٹ";
-   logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;form.hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
-   account.replaceChildren(who,ready,logout);
+   renderAdminPanel(account,data.user.email||"ایڈمن",status,form);
   }catch(error){status.textContent="لاگ اِن ناکام: "+(error.message||"نامعلوم خرابی");}
   finally{submit.disabled=false;}
  });
@@ -312,6 +308,87 @@ function searchPoetry(){
 function selectNav(btn){
  document.querySelectorAll(".bottom button").forEach(b=>b.classList.remove("selected"));
  btn.classList.add("selected");
+}
+
+function renderAdminPanel(account,email,status,loginForm){
+ const wrap=document.createElement("div");
+ const heading=document.createElement("h2");heading.textContent="سخن — ایڈمن ڈیش بورڈ";
+ const welcome=document.createElement("p");welcome.className="notice";welcome.textContent="لاگ اِن: "+email+" | یہاں سے کتب خانے کا مواد منظم کریں۔";
+ const stats=document.createElement("div");stats.className="categories";
+ [[databasePoets.length,"شعراء"],[databasePoems.length,"شائع شدہ کلام"],["محفوظ","ڈیٹابیس"]].forEach(([n,label])=>{
+  const card=document.createElement("div");card.className="category";card.style.cursor="default";
+  const strong=document.createElement("strong");strong.textContent=n;
+  const small=document.createElement("div");small.textContent=label;
+  card.append(strong,small);stats.appendChild(card);
+ });
+ const tabs=document.createElement("div");tabs.className="actions";tabs.style.margin="16px 0";
+ const poetTab=document.createElement("button");poetTab.className="action";poetTab.textContent="＋ نیا شاعر";
+ const poemTab=document.createElement("button");poemTab.className="action";poemTab.textContent="＋ نیا کلام";
+ const refresh=document.createElement("button");refresh.className="action";refresh.textContent="مواد تازہ کریں";
+ const panel=document.createElement("div");panel.className="result";
+ const logout=document.createElement("button");logout.type="button";logout.className="action";logout.textContent="لاگ آؤٹ";
+ logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;loginForm.hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
+ poetTab.onclick=()=>showPoetForm(panel);
+ poemTab.onclick=()=>showPoemForm(panel);
+ refresh.onclick=async()=>{refresh.disabled=true;await connectSukhanDatabase();renderAdminPanel(account,email,status,loginForm);};
+ const note=document.createElement("p");note.className="notice";note.textContent="نیا شامل کیا گیا مواد پہلے غیر شائع شدہ رہے گا۔ حوالہ اور اشاعتی اجازت کی تصدیق کے بعد ہی اسے شائع کریں۔";
+ wrap.append(heading,welcome,stats,tabs,panel,note,logout);
+ tabs.append(poetTab,poemTab,refresh);
+ account.replaceChildren(wrap);
+ showPoetForm(panel);
+}
+
+function showPoetForm(panel){
+ panel.replaceChildren();
+ const h=document.createElement("h2");h.textContent="نیا شاعر شامل کریں";
+ const form=document.createElement("form");form.style.display="grid";form.style.gap="10px";
+ const name=document.createElement("input");name.className="search";name.placeholder="شاعر کا نام";name.required=true;
+ const submit=document.createElement("button");submit.className="action";submit.type="submit";submit.textContent="شاعر محفوظ کریں";
+ const msg=document.createElement("p");msg.className="notice";
+ form.append(name,submit);panel.append(h,form,msg);
+ form.onsubmit=async e=>{
+  e.preventDefault();submit.disabled=true;msg.textContent="محفوظ کیا جا رہا ہے...";
+  try{
+   const {error}=await sukhSupabase.from("poets").insert({name:name.value.trim(),is_published:false});
+   if(error) throw error;
+   msg.textContent="شاعر محفوظ ہوگیا۔ فی الحال غیر شائع شدہ ہے۔";name.value="";
+   const {data,error:readError}=await sukhSupabase.from("poets").select("id,name").order("name");
+   if(readError) throw readError;databasePoets=data||[];
+  }catch(err){msg.textContent="محفوظ نہیں ہو سکا: "+(err.message||"خرابی");}
+  finally{submit.disabled=false;}
+ };
+}
+
+function showPoemForm(panel){
+ panel.replaceChildren();
+ const h=document.createElement("h2");h.textContent="نیا کلام شامل کریں";
+ const form=document.createElement("form");form.style.display="grid";form.style.gap="10px";
+ const title=document.createElement("input");title.className="search";title.placeholder="عنوان";title.required=true;
+ const poet=document.createElement("select");poet.className="search";poet.required=true;
+ const first=document.createElement("option");first.value="";first.textContent="شاعر منتخب کریں";poet.append(first);
+ databasePoets.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;poet.append(o);});
+ const category=document.createElement("select");category.className="search";category.required=true;
+ ["محبت","جدائی","اداسی","زندگی","فلسفہ","امید","غزل","نظم","دیگر"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;category.append(o);});
+ const content=document.createElement("textarea");content.className="search";content.rows=7;content.placeholder="یہاں مکمل کلام درج کریں";content.required=true;
+ const source=document.createElement("input");source.className="search";source.placeholder="کتاب / صفحہ / مستند حوالہ";
+ const rights=document.createElement("select");rights.className="search";
+ [["licensed","اجازت یافتہ"],["public_domain","عوامی ملکیت"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;rights.append(o);});
+ const submit=document.createElement("button");submit.type="submit";submit.className="action";submit.textContent="کلام محفوظ کریں";
+ const msg=document.createElement("p");msg.className="notice";
+ form.append(title,poet,category,content,source,rights,submit);panel.append(h,form,msg);
+ form.onsubmit=async e=>{
+  e.preventDefault();submit.disabled=true;msg.textContent="کلام محفوظ کیا جا رہا ہے...";
+  try{
+   const {error}=await sukhSupabase.from("poems").insert({
+    title:title.value.trim(),poet_id:poet.value,poem_type:category.value,
+    content:content.value.trim(),source_reference:source.value.trim(),
+    rights_status:rights.value,is_published:false
+   });
+   if(error) throw error;
+   msg.textContent="کلام محفوظ ہوگیا، مگر ابھی شائع نہیں کیا گیا۔";form.reset();
+  }catch(err){msg.textContent="محفوظ نہیں ہو سکا: "+(err.message||"خرابی");}
+  finally{submit.disabled=false;}
+ };
 }
 
 async function connectSukhanDatabase(){
