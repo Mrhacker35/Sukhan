@@ -261,7 +261,7 @@ FROM (VALUES
   ('جون ایلیا','death','Karachi','Sindh','Pakistan','Died in Karachi on 8 November 2002; buried at Sakhi Hasan graveyard.','source_supported','https://www.rekhta.org/tribute/jaun-eliyaa','Rekhta chronology.'),
   ('جون ایلیا','residence','Karachi','Sindh','Pakistan','Migrated from India in 1957 and settled in Karachi.','source_supported','https://www.rekhta.org/tribute/jaun-eliyaa','Rekhta chronology.'),
   ('جون ایلیا','work','Karachi','Sindh','Pakistan','Worked at Ismailia Association of Pakistan from 1963 to 1968; later associated with Urdu Dictionary Board and edited Aalami Digest.','source_supported','https://www.rekhta.org/artists/jaun-elia/profile','Rekhta biography.'),
-  ('سارہ شگفتہ','birth','Gujranwala','Punjab','Pakistan','Born in Gujranwala in 1954; exact day/month differs among secondary sources and is intentionally not stored as a verified full date.','source_supported','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders confirms city and year; Sindhiana gives 14 October while some sources give 31 October.'),
+  ('سارہ شگفتہ','birth','Gujranwala','Punjab','Pakistan','Born in Gujranwala; Rekhta and Punjab University Khoj (2012) give 31 October 1954, while Encyclopaedia Sindhiana gives 14 October 1954.','source_supported','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders confirms city and year; Sindhiana gives 14 October while some sources give 31 October.'),
   ('سارہ شگفتہ','death','Karachi','Sindh','Pakistan','Died in Karachi on 4 June 1984; Words Without Borders identifies Drigh Colony.','source_supported','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.'),
   ('سارہ شگفتہ','residence','Karachi','Sindh','Pakistan','Family moved from Punjab to Karachi; she lived most of her life in Karachi.','source_supported','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.')
 ) AS v(poet_name, place_type, city, region, country, notes, verification_status, source_url, source_note)
@@ -291,6 +291,9 @@ SET
     WHEN name = 'جون ایلیا' THEN 'بھارت'
     WHEN name IN ('احمد فراز','پروین شاکر','سارہ شگفتہ','سارا شگفتہ') THEN 'پاکستان'
     ELSE birth_country END,
+  birth_date = CASE
+    WHEN name IN ('سارہ شگفتہ','سارا شگفتہ') THEN DATE '1954-10-31'
+    ELSE birth_date END,
   death_city = CASE
     WHEN name IN ('احمد فراز','پروین شاکر') THEN 'اسلام آباد'
     WHEN name IN ('جون ایلیا','سارہ شگفتہ','سارا شگفتہ') THEN 'کراچی'
