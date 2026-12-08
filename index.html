@@ -126,7 +126,7 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
 @media(max-width:520px){.dialog{padding:24px 16px}.account-dialog{padding:22px 12px}}
 .login-brand{text-align:center;color:var(--navy);font-size:34px;font-weight:700;margin-bottom:4px}
 .login-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
-.login-label{display:block;color:var(--text);font-size:14px;margin:13px 0 7px}
+.login-label{display:block;color:var(--text);font-size:14px;margin:13px 0 7px;line-height:1.55}.login-label .label-urdu{display:block;direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu",serif;font-size:15px}.login-label .label-en{display:block;direction:ltr;text-align:right;font:500 12px Inter,sans-serif;color:var(--muted);margin-top:2px}
 .login-input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);direction:ltr;text-align:left;outline:none}
 .gmail-field{display:flex;direction:ltr;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .gmail-field input{min-width:0;flex:1;border:0;background:transparent;padding:14px;color:var(--text);outline:none;text-align:left}
@@ -178,16 +178,16 @@ body.admin-mode #adminPage{display:block}
 <div class="auth-switch"><button type="button" id="authLoginTab" class="action active" onclick="setAuthMode('login')">Login</button><button type="button" id="authSignupTab" class="action" onclick="setAuthMode('signup')">Sign Up</button></div>
 <form id="authForm" class="auth-form">
 <div id="signupFields" hidden>
-<label class="login-label" for="accountType">Account Type</label><select id="accountType" class="search" onchange="togglePoetFields()"><option value="reader">Reader — عام صارف</option><option value="poet">Poet — شاعر</option></select>
+<label class="login-label" for="accountType"><span class="label-urdu">اکاؤنٹ کی قسم</span><span class="label-en">Account Type</span></label><select id="accountType" class="search" onchange="togglePoetFields()"><option value="reader">عام صارف</option><option value="poet">شاعر</option></select>
 <div id="poetFields" hidden>
-<label class="login-label" for="realName">Real Name — اصل نام</label><input class="login-input" id="realName" autocomplete="name" placeholder="اپنا اصل نام">
-<label class="login-label" for="penName">Pen Name — تخلص</label><input class="login-input" id="penName" placeholder="اپنا ادبی تخلص">
-<label class="login-label" for="poetCity">City — شہر</label><input class="login-input" id="poetCity" placeholder="اپنے شہر کا نام">
-<label class="login-label" for="institution">School / University <small>(Optional — اختیاری)</small></label><input class="login-input" id="institution" placeholder="تعلیمی ادارے کا نام">
-<label class="login-label" for="birthDate">Date of Birth — تاریخِ پیدائش</label><input class="login-input" id="birthDate" type="date">
+<label class="login-label" for="realName"><span class="label-urdu">اصل نام</span><span class="label-en">Real Name</span></label><input class="login-input" id="realName" autocomplete="name" placeholder="اپنا اصل نام">
+<label class="login-label" for="penName"><span class="label-urdu">تخلص</span><span class="label-en">Pen Name</span></label><input class="login-input" id="penName" placeholder="اپنا ادبی تخلص">
+<label class="login-label" for="poetCity"><span class="label-urdu">شہر</span><span class="label-en">City</span></label><input class="login-input" id="poetCity" placeholder="اپنے شہر کا نام">
+<label class="login-label" for="institution"><span class="label-urdu">اسکول / یونیورسٹی (اختیاری)</span><span class="label-en">School / University (Optional)</span></label><input class="login-input" id="institution" placeholder="تعلیمی ادارے کا نام">
+<label class="login-label" for="birthDate"><span class="label-urdu">تاریخِ پیدائش</span><span class="label-en">Date of Birth</span></label><input class="login-input" id="birthDate" type="date">
 </div></div>
-<label class="login-label" for="authEmail">Email — ای میل</label><input class="login-input" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
-<label class="login-label" for="authPassword">Password — پاس ورڈ</label><input class="login-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="کم از کم 6 حروف" required>
+<label class="login-label" for="authEmail"><span class="label-urdu">ای میل</span><span class="label-en">Email</span></label><input class="login-input" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+<label class="login-label" for="authPassword"><span class="label-urdu">پاس ورڈ</span><span class="label-en">Password</span></label><input class="login-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="کم از کم 6 حروف" required>
 <button class="login-submit" id="authSubmit" type="submit">Login</button><p id="authMessage" class="notice" role="status"></p>
 </form></div></section>
 <section id="accountOverlay" class="overlay" hidden><div class="dialog account-dialog"><button class="dialog-close" type="button" onclick="closeAccount()">×</button><div id="accountContent"></div></div></section>
