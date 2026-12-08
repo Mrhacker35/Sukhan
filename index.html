@@ -349,9 +349,8 @@ function showSettings(btn){
  showItems("ترتیبات",[]);
  const box=document.getElementById("results");
  const themeBtn=document.createElement("button");themeBtn.className="action bilingual-stack";setBilingualText(themeBtn,"تھیم تبدیل کریں","Change Theme");themeBtn.onclick=toggleTheme;
- const romanBtn=document.createElement("button");romanBtn.className="action";romanBtn.textContent="Urdu / Roman Urdu";romanBtn.onclick=toggleRoman;
  const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="My Account / Login";accountBtn.onclick=()=>openAccount();
- box.append(themeBtn,romanBtn,accountBtn);selectNav(btn);
+ box.append(themeBtn,accountBtn);selectNav(btn);
 }
 function showCategory(category){
  showItems(category,(databasePoems.length?databasePoems:sample).filter(x=>x.category===category));
