@@ -1,6 +1,9 @@
 -- Sukhan: verified poet education, institutions and geographic history
 -- Development migration. Review before running in Supabase SQL Editor.
 -- All poet and institution records remain unpublished until founder approval.
+-- Run atomically: any SQL error rolls back the complete migration.
+
+BEGIN;
 
 ALTER TABLE public.poets
   ADD COLUMN IF NOT EXISTS birth_city text,
@@ -310,3 +313,5 @@ SET
     WHEN name IN ('احمد فراز','پروین شاکر','جون ایلیا','سارہ شگفتہ','سارا شگفتہ') THEN 'پاکستان'
     ELSE death_country END
 WHERE name IN ('احمد فراز','پروین شاکر','جون ایلیا','سارہ شگفتہ','سارا شگفتہ');
+
+COMMIT;
