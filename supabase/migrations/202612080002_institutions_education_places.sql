@@ -1,6 +1,6 @@
--- Sukhan: institutions, poet education, and place relationships
--- Apply this migration in Supabase SQL Editor.
--- Existing poet/profile records are preserved. No biographies are published by this migration.
+-- Sukhan: verified poet education, institutions and geographic history
+-- Development migration. Review before running in Supabase SQL Editor.
+-- All poet and institution records remain unpublished until founder approval.
 
 ALTER TABLE public.poets
   ADD COLUMN IF NOT EXISTS birth_city text,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS public.institutions (
 CREATE TABLE IF NOT EXISTS public.poet_educations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   poet_id uuid NOT NULL REFERENCES public.poets(id) ON DELETE CASCADE,
-  institution_id uuid NOT NULL REFERENCES public.institutions(id) ON DELETE RESTRICT,
+  institution_id uuid REFERENCES public.institutions(id) ON DELETE RESTRICT,
   education_level text,
   qualification text,
   field_of_study text,
@@ -39,9 +39,11 @@ CREATE TABLE IF NOT EXISTS public.poet_educations (
     CHECK (verification_status IN ('source_supported','needs_review','disputed')),
   source_url text,
   source_note text,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (poet_id, institution_id, qualification, field_of_study)
+  created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Allow credentials to be recorded without inventing an institution attribution.
+ALTER TABLE public.poet_educations ALTER COLUMN institution_id DROP NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.poet_places (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -71,8 +73,7 @@ CREATE TABLE IF NOT EXISTS public.profile_educations (
   start_year integer CHECK (start_year IS NULL OR start_year BETWEEN 1800 AND 2100),
   end_year integer CHECK (end_year IS NULL OR end_year BETWEEN 1800 AND 2100),
   is_public boolean NOT NULL DEFAULT false,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (profile_id, institution_id, qualification, field_of_study)
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS poet_educations_poet_id_idx ON public.poet_educations(poet_id);
@@ -105,9 +106,12 @@ CREATE POLICY "Published poet education is public"
   ON public.poet_educations FOR SELECT TO anon, authenticated
   USING (
     public.is_sukhan_admin()
-    OR EXISTS (
-      SELECT 1 FROM public.poets p
-      WHERE p.id = poet_educations.poet_id AND p.is_published = true
+    OR (
+      verification_status = 'source_supported'
+      AND EXISTS (
+        SELECT 1 FROM public.poets p
+        WHERE p.id = poet_educations.poet_id AND p.is_published = true
+      )
     )
   );
 
@@ -122,9 +126,12 @@ CREATE POLICY "Published poet places are public"
   ON public.poet_places FOR SELECT TO anon, authenticated
   USING (
     public.is_sukhan_admin()
-    OR EXISTS (
-      SELECT 1 FROM public.poets p
-      WHERE p.id = poet_places.poet_id AND p.is_published = true
+    OR (
+      verification_status = 'source_supported'
+      AND EXISTS (
+        SELECT 1 FROM public.poets p
+        WHERE p.id = poet_places.poet_id AND p.is_published = true
+      )
     )
   );
 
@@ -160,121 +167,117 @@ GRANT SELECT ON public.institutions, public.poet_educations, public.poet_places,
 GRANT INSERT, UPDATE, DELETE ON public.institutions, public.poet_educations, public.poet_places TO authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.profile_educations TO authenticated;
 
--- Institution directory: established institutions supported by the cited biographies.
+-- Institution directory: all entries remain unpublished until founder approval.
 INSERT INTO public.institutions (name, city, region, country, institution_type, description, is_published)
 VALUES
-  ('Islamia College', 'Kohat', 'Khyber Pakhtunkhwa', 'Pakistan', 'college', 'Institution attended by poet Ahmad Faraz, according to Rekhta.', true),
-  ('Edwardes College', 'Peshawar', 'Khyber Pakhtunkhwa', 'Pakistan', 'college', 'Institution attended by poet Ahmad Faraz.', true),
-  ('University of Peshawar', 'Peshawar', 'Khyber Pakhtunkhwa', 'Pakistan', 'university', 'Ahmad Faraz studied Urdu and Persian at this university.', true),
-  ('Islamia High School, Rizvia Colony', 'Karachi', 'Sindh', 'Pakistan', 'school', 'School attended by poet Parveen Shakir.', true),
-  ('Rising Sun School', 'Karachi', 'Sindh', 'Pakistan', 'school', 'School attended briefly by poet Parveen Shakir.', true),
-  ('Rizvia Girls Secondary School', 'Karachi', 'Sindh', 'Pakistan', 'school', 'School attended by poet Parveen Shakir.', true),
-  ('Sir Syed College for Girls', 'Karachi', 'Sindh', 'Pakistan', 'college', 'College attended by poet Parveen Shakir.', true),
-  ('University of Karachi', 'Karachi', 'Sindh', 'Pakistan', 'university', 'Parveen Shakir completed university studies here.', true),
-  ('Harvard University', 'Cambridge', 'Massachusetts', 'United States', 'university', 'Parveen Shakir completed a Master of Public Administration at Harvard Kennedy School.', true),
-  ('Syed-ul-Madaris', 'Amroha', 'Uttar Pradesh', 'India', 'madrasa', 'Traditional religious school attended by poet Jaun Elia.', true)
+  ('Islamia College', 'Kohat', 'Khyber Pakhtunkhwa', 'Pakistan', 'college', 'Attended by Ahmad Faraz; source: Rekhta biography.', false),
+  ('Edwardes College', 'Peshawar', 'Khyber Pakhtunkhwa', 'Pakistan', 'college', 'Attended by Ahmad Faraz; source: Rekhta biography.', false),
+  ('University of Peshawar', 'Peshawar', 'Khyber Pakhtunkhwa', 'Pakistan', 'university', 'Ahmad Faraz completed M.A. studies in Urdu and Persian; source: Rekhta biography.', false),
+  ('Islamia High School, Rizvia Colony', 'Karachi', 'Sindh', 'Pakistan', 'school', 'Parveen Shakir attended from early childhood; source: Cambridge University Press research article (2026).', false),
+  ('Rising Sun School', 'Karachi', 'Sindh', 'Pakistan', 'school', 'Parveen Shakir attended briefly; source: Cambridge University Press research article (2026).', false),
+  ('Rizvia Girls Secondary School', 'Karachi', 'Sindh', 'Pakistan', 'school', 'Parveen Shakir attended; source: Cambridge University Press research article (2026).', false),
+  ('Sir Syed College for Girls', 'Karachi', 'Sindh', 'Pakistan', 'college', 'Parveen Shakir completed F.A.; source: Cambridge University Press research article (2026).', false),
+  ('University of Karachi', 'Karachi', 'Sindh', 'Pakistan', 'university', 'Parveen Shakir completed B.A. and M.A. studies; sources: Rekhta and Cambridge University Press.', false),
+  ('Harvard Kennedy School', 'Cambridge', 'Massachusetts', 'United States', 'university', 'Parveen Shakir completed the Edward Mason Program M.P.A. in 1992; source: Cambridge University Press research article (2026).', false),
+  ('Civil Services Academy', 'Lahore', 'Punjab', 'Pakistan', 'other', 'Parveen Shakir completed civil-service training here; source: Cambridge University Press research article (2026).', false)
 ON CONFLICT (name, city, country) DO UPDATE
 SET description = EXCLUDED.description,
-    is_published = true;
+    is_published = false;
 
--- Verified / source-supported education links. Uncertain or unsupported claims are deliberately omitted.
+-- Verified education facts. No institution is assigned to Jaun Elia's traditional qualifications
+-- because the available reliable biography does not identify the awarding institution.
 INSERT INTO public.poet_educations
   (poet_id, institution_id, education_level, qualification, field_of_study, notes, verification_status, source_url, source_note)
 SELECT p.id, i.id, v.education_level, v.qualification, v.field_of_study, v.notes,
-       'source_supported', v.source_url, v.source_note
+       v.verification_status, v.source_url, v.source_note
 FROM (VALUES
-  ('احمد فراز','Islamia College','Kohat','college','College studies',NULL::text,'', 'https://www.rekhta.org/poets/ahmad-faraz/profile','Rekhta biography names Islamia College, Kohat.'),
-  ('احمد فراز','Edwardes College','Peshawar','college','College studies',NULL::text,'', 'https://www.rekhta.org/poets/ahmad-faraz/profile','Rekhta biography names Edwards College, Peshawar.'),
-  ('احمد فراز','University of Peshawar','Peshawar','master','M.A.','Urdu', 'M.A. Urdu', 'https://www.rekhta.org/poets/ahmad-faraz/profile','Rekhta states M.A. in Urdu and M.A. in Persian.'),
-  ('احمد فراز','University of Peshawar','Peshawar','master','M.A.','Persian', 'M.A. Persian', 'https://www.rekhta.org/poets/ahmad-faraz/profile','Rekhta states M.A. in Urdu and M.A. in Persian.'),
-  ('پروین شاکر','Islamia High School, Rizvia Colony','Karachi','school','School education',NULL::text,'', 'https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article details her early schooling.'),
-  ('پروین شاکر','Rising Sun School','Karachi','school','School education',NULL::text,'', 'https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article says she attended briefly.'),
-  ('پروین شاکر','Rizvia Girls Secondary School','Karachi','school','Secondary education',NULL::text,'', 'https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article details her schooling.'),
-  ('پروین شاکر','Sir Syed College for Girls','Karachi','college','F.A.','Arts', 'F.A.', 'https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article says she enrolled for F.A. after matriculation.'),
-  ('پروین شاکر','University of Karachi','Karachi','bachelor','B.A.','English', 'B.A. English', 'https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article gives admission in 1969 and B.A. in 1971.'),
-  ('پروین شاکر','University of Karachi','Karachi','master','M.A.','English Literature', 'M.A. English Literature', 'https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article gives M.A. in English Literature in 1972.'),
-  ('پروین شاکر','Harvard University','Cambridge','master','M.P.A.','Public Administration', 'M.P.A. Public Administration', 'https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article states M.P.A. through the Edward Mason Program at Harvard Kennedy School in 1992.'),
-  ('جون ایلیا','Syed-ul-Madaris','Amroha','traditional','Adeeb Kamil','Urdu', 'Traditional qualification', 'https://www.rekhta.org/authors/jaun-elia/profile','Rekhta states early education under his father and qualifications Adeeb Kamil (Urdu), Kamil (Persian), Fazil (Arabic).')
-) AS v(poet_name, institution_name, institution_city, education_level, qualification, field_of_study, notes, source_url, source_note)
+  ('احمد فراز','Islamia College','Kohat','college','College studies',NULL::text,'Attended; exact dates not established','source_supported','https://www.rekhta.org/contributors/ahmad-faraz/profile','Rekhta biography names Islamia College, Kohat.'),
+  ('احمد فراز','Edwardes College','Peshawar','college','College studies',NULL::text,'Attended; exact dates not established','source_supported','https://www.rekhta.org/contributors/ahmad-faraz/profile','Rekhta biography names Edwards College, Peshawar.'),
+  ('احمد فراز','University of Peshawar','Peshawar','master','M.A.','Urdu','M.A. Urdu; year not stated','source_supported','https://www.rekhta.org/contributors/ahmad-faraz/profile','Rekhta biography states M.A. in Urdu.'),
+  ('احمد فراز','University of Peshawar','Peshawar','master','M.A.','Persian','M.A. Persian; year not stated','source_supported','https://www.rekhta.org/contributors/ahmad-faraz/profile','Rekhta biography states M.A. in Persian.'),
+  ('پروین شاکر','Islamia High School, Rizvia Colony','Karachi','school','School education',NULL::text,'Started school at age three','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','Rising Sun School','Karachi','school','School education',NULL::text,'Attended briefly after class five','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','Rizvia Girls Secondary School','Karachi','school','Matriculation',NULL::text,'Passed Matriculation Board exams in 1966','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','Sir Syed College for Girls','Karachi','college','F.A.','Arts','Completed Faculty of Arts (F.A.); year not specified','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','University of Karachi','Karachi','bachelor','B.A.','English','Admitted 1969; completed B.A. in 1971','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','University of Karachi','Karachi','master','M.A.','English Literature','Completed in 1972','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','University of Karachi','Karachi','master','M.A.','English Linguistics','Completed in 1981','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','Harvard Kennedy School','Cambridge','master','M.P.A.','Public Administration','Completed through Edward Mason Program in 1992','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','Civil Services Academy','Lahore','professional','Civil service training',NULL::text,'Completed training after passing the Pakistan Civil Services examination','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('جون ایلیا',NULL,NULL,'traditional','Adeeb Kamil','Urdu','Qualification listed by Rekhta; awarding institution not established by this source.','source_supported','https://www.rekhta.org/artists/jaun-elia/profile','Rekhta biography lists Adeeb Kamil (Urdu).'),
+  ('جون ایلیا',NULL,NULL,'traditional','Kamil','Persian','Qualification listed by Rekhta; awarding institution not established by this source.','source_supported','https://www.rekhta.org/artists/jaun-elia/profile','Rekhta biography lists Kamil (Persian).'),
+  ('جون ایلیا',NULL,NULL,'traditional','Fazil','Arabic','Qualification listed by Rekhta; awarding institution not established by this source.','source_supported','https://www.rekhta.org/artists/jaun-elia/profile','Rekhta biography lists Fazil (Arabic).')
+) AS v(poet_name, institution_name, institution_city, education_level, qualification, field_of_study, notes, verification_status, source_url, source_note)
 JOIN public.poets p ON p.name = v.poet_name
-JOIN public.institutions i ON i.name = v.institution_name AND i.city = v.institution_city
-ON CONFLICT DO NOTHING;
+LEFT JOIN public.institutions i ON i.name = v.institution_name AND i.city = v.institution_city
+WHERE (v.institution_name IS NULL OR i.id IS NOT NULL)
+  AND NOT EXISTS (
+    SELECT 1 FROM public.poet_educations pe
+    WHERE pe.poet_id = p.id
+      AND pe.qualification = v.qualification
+      AND pe.field_of_study IS NOT DISTINCT FROM v.field_of_study
+      AND pe.institution_id IS NOT DISTINCT FROM i.id
+  );
 
--- Add the additional traditional qualifications of Jaun Elia without falsely assigning them to a university.
-INSERT INTO public.poet_educations
-  (poet_id, institution_id, education_level, qualification, field_of_study, notes, verification_status, source_url, source_note)
-SELECT p.id, i.id, 'traditional', v.qualification, v.field_of_study,
-       'Traditional qualification; not represented as a university degree.',
-       'source_supported', 'https://www.rekhta.org/authors/jaun-elia/profile',
-       'Rekhta lists these qualifications in Jaun Elia’s biography.'
-FROM public.poets p
-JOIN public.institutions i ON i.name = 'Syed-ul-Madaris' AND i.city = 'Amroha'
-CROSS JOIN (VALUES ('Kamil','Persian'),('Fazil','Arabic')) AS v(qualification, field_of_study)
-WHERE p.name = 'جون ایلیا'
-ON CONFLICT DO NOTHING;
-
--- Birth and death places are kept separately from education institutions.
+-- Geographic facts: city, administrative region and country are stored independently.
+-- Ahmad Faraz: Rekhta's profile header says Kohat, while its biography says Nav Shahra;
+-- Radio Pakistan also says Kohat. The record preserves this disagreement explicitly.
 INSERT INTO public.poet_places
   (poet_id, place_type, city, region, country, notes, verification_status, source_url, source_note)
 SELECT p.id, v.place_type, v.city, v.region, v.country, v.notes,
-       'source_supported', v.source_url, v.source_note
+       v.verification_status, v.source_url, v.source_note
 FROM (VALUES
-  ('احمد فراز','birth','Nowshera','Khyber Pakhtunkhwa','Pakistan','Rekhta biography says he was born at Nav Shahra; it separately identifies Kohat as his ancestral place.','https://www.rekhta.org/poets/ahmad-faraz/profile','Rekhta biography.'),
-  ('احمد فراز','death','Islamabad','Islamabad Capital Territory','Pakistan','Place of death.','https://www.rekhta.org/poets/ahmad-faraz/profile','Rekhta profile.'),
-  ('احمد فراز','residence','Peshawar','Khyber Pakhtunkhwa','Pakistan','Studied and worked in Peshawar; exact residence dates are not asserted.','https://www.rekhta.org/poets/ahmad-faraz/profile','Rekhta biography.'),
-  ('پروین شاکر','birth','Karachi','Sindh','Pakistan','Place of birth.','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article.'),
-  ('پروین شاکر','death','Islamabad','Islamabad Capital Territory','Pakistan','Place of death in a road accident.','https://radio.gov.pk/24-11-2021/69th-birth-anniversary-of-eminent-urdu-poet-parveen-shakir-being-observed-today','Radio Pakistan biographical profile.'),
-  ('پروین شاکر','residence','Karachi','Sindh','Pakistan','Early life, education and teaching career.','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article.'),
-  ('پروین شاکر','residence','Islamabad','Islamabad Capital Territory','Pakistan','Later career in the civil service.','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Cambridge research article.'),
-  ('جون ایلیا','birth','Amroha','Uttar Pradesh','India','Place of birth.','https://www.rekhta.org/authors/jaun-elia/profile','Rekhta profile.'),
-  ('جون ایلیا','death','Karachi','Sindh','Pakistan','Place of death.','https://www.rekhta.org/authors/jaun-elia/profile','Rekhta profile.'),
-  ('جون ایلیا','residence','Karachi','Sindh','Pakistan','Migrated to Pakistan in 1957 and settled in Karachi.','https://www.rekhta.org/authors/jaun-elia/profile','Rekhta biography.'),
-  ('سارا شگفتہ','birth','Gujranwala','Punjab','Pakistan','Place of birth.','https://www.rekhta.org/poets/sara-shagufta/profile','Rekhta profile.'),
-  ('سارا شگفتہ','death','Karachi','Sindh','Pakistan','Died in Drigh Colony, Karachi.','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.'),
-  ('سارا شگفتہ','residence','Karachi','Sindh','Pakistan','Family relocated to Karachi during her childhood; she lived most of her life there.','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.')
-) AS v(poet_name, place_type, city, region, country, notes, source_url, source_note)
-JOIN public.poets p ON p.name = v.poet_name
-ON CONFLICT DO NOTHING;
+  ('احمد فراز','birth','Nowshera','Khyber Pakhtunkhwa','Pakistan','Rekhta biography text says Nav Shahra; its profile header and Radio Pakistan say Kohat. Birthplace therefore remains disputed pending stronger primary evidence.','disputed','https://www.rekhta.org/contributors/ahmad-faraz/profile','Rekhta profile header/text conflict; Radio Pakistan reports Kohat: https://www.radio.gov.pk/12-01-2018/birth-anniversary-of-ahmad-faraz-being-observed-today'),
+  ('احمد فراز','death','Islamabad','Islamabad Capital Territory','Pakistan','Died in Islamabad on 25 August 2008.','source_supported','https://www.radio.gov.pk/12-01-2018/birth-anniversary-of-ahmad-faraz-being-observed-today','Radio Pakistan reports death in Islamabad.'),
+  ('احمد فراز','residence','Peshawar','Khyber Pakhtunkhwa','Pakistan','Studied and began professional career in Peshawar; no exact residence dates asserted.','source_supported','https://www.rekhta.org/contributors/ahmad-faraz/profile','Rekhta biography.'),
+  ('احمد فراز','work','Islamabad','Islamabad Capital Territory','Pakistan','Later held senior roles in national literary and cultural institutions.','source_supported','https://www.rekhta.org/contributors/ahmad-faraz/profile','Rekhta biography.'),
+  ('پروین شاکر','birth','Karachi','Sindh','Pakistan','Born in Karachi on 24 November 1952.','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','death','Islamabad','Islamabad Capital Territory','Pakistan','Died in Islamabad on 26 December 1994 following a road collision.','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','residence','Karachi','Sindh','Pakistan','Born, educated and initially employed in Karachi.','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('پروین شاکر','residence','Islamabad','Islamabad Capital Territory','Pakistan','Transferred to Islamabad in civil service in 1986.','source_supported','https://www.cambridge.org/core/journals/critical-pakistan-studies/article/against-the-grain-political-dimensions-in-perveen-shakirs-poetry/4AEC3458C26BD5E15C1DB5C99AF032DE','Sundas Amer, Critical Pakistan Studies, 2026.'),
+  ('جون ایلیا','birth','Amroha','Uttar Pradesh','India','Born in Amroha on 14 December 1931.','source_supported','https://www.rekhta.org/artists/jaun-elia/profile','Rekhta profile.'),
+  ('جون ایلیا','death','Karachi','Sindh','Pakistan','Died in Karachi on 8 November 2002; buried at Sakhi Hasan graveyard.','source_supported','https://www.rekhta.org/tribute/jaun-eliyaa','Rekhta chronology.'),
+  ('جون ایلیا','residence','Karachi','Sindh','Pakistan','Migrated from India in 1957 and settled in Karachi.','source_supported','https://www.rekhta.org/tribute/jaun-eliyaa','Rekhta chronology.'),
+  ('جون ایلیا','work','Karachi','Sindh','Pakistan','Worked at Ismailia Association of Pakistan from 1963 to 1968; later associated with Urdu Dictionary Board and edited Aalami Digest.','source_supported','https://www.rekhta.org/artists/jaun-elia/profile','Rekhta biography.'),
+  ('سارہ شگفتہ','birth','Gujranwala','Punjab','Pakistan','Born in Gujranwala in 1954; exact day/month differs among secondary sources and is intentionally not stored as a verified full date.','source_supported','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders confirms city and year; Sindhiana gives 14 October while some sources give 31 October.'),
+  ('سارہ شگفتہ','death','Karachi','Sindh','Pakistan','Died in Karachi on 4 June 1984; Words Without Borders identifies Drigh Colony.','source_supported','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.'),
+  ('سارہ شگفتہ','residence','Karachi','Sindh','Pakistan','Family moved from Punjab to Karachi; she lived most of her life in Karachi.','source_supported','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.')
+) AS v(poet_name, place_type, city, region, country, notes, verification_status, source_url, source_note)
+JOIN public.poets p ON p.name IN (v.poet_name, CASE WHEN v.poet_name = 'سارہ شگفتہ' THEN 'سارا شگفتہ' ELSE v.poet_name END)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.poet_places pp
+  WHERE pp.poet_id = p.id AND pp.place_type = v.place_type
+    AND pp.city = v.city AND pp.source_url = v.source_url
+);
 
--- Keep the existing legacy city field as a display fallback, while explicit fields remain authoritative.
+-- Explicit, correct legacy birth/death geography. Islamabad is a capital territory in Pakistan.
 UPDATE public.poets
-SET birth_city = CASE name
-  WHEN 'احمد فراز' THEN 'نوشہرہ'
-  WHEN 'پروین شاکر' THEN 'کراچی'
-  WHEN 'جون ایلیا' THEN 'امروہہ'
-  WHEN 'سارا شگفتہ' THEN 'گوجرانوالہ'
-  ELSE birth_city
-END,
-birth_region = CASE name
-  WHEN 'احمد فراز' THEN 'خیبر پختونخوا'
-  WHEN 'پروین شاکر' THEN 'سندھ'
-  WHEN 'جون ایلیا' THEN 'اتر پردیش'
-  WHEN 'سارا شگفتہ' THEN 'پنجاب'
-  ELSE birth_region
-END,
-birth_country = CASE name
-  WHEN 'احمد فراز' THEN 'پاکستان'
-  WHEN 'پروین شاکر' THEN 'پاکستان'
-  WHEN 'جون ایلیا' THEN 'بھارت'
-  WHEN 'سارا شگفتہ' THEN 'پاکستان'
-  ELSE birth_country
-END,
-death_city = CASE name
-  WHEN 'احمد فراز' THEN 'اسلام آباد'
-  WHEN 'پروین شاکر' THEN 'اسلام آباد'
-  WHEN 'جون ایلیا' THEN 'کراچی'
-  WHEN 'سارا شگفتہ' THEN 'کراچی'
-  ELSE death_city
-END,
-death_region = CASE name
-  WHEN 'احمد فراز' THEN 'اسلام آباد کیپیٹل ٹیریٹری'
-  WHEN 'پروین شاکر' THEN 'اسلام آباد کیپیٹل ٹیریٹری'
-  WHEN 'جون ایلیا' THEN 'سندھ'
-  WHEN 'سارا شگفتہ' THEN 'سندھ'
-  ELSE death_region
-END,
-death_country = CASE name
-  WHEN 'جون ایلیا' THEN 'پاکستان'
-  ELSE death_country
-END
-WHERE name IN ('احمد فراز','پروین شاکر','جون ایلیا','سارا شگفتہ');
+SET
+  birth_city = CASE
+    WHEN name = 'احمد فراز' THEN 'نو شہرہ (Nav Shahra؛ Kohat متبادل ماخذ میں)'
+    WHEN name = 'پروین شاکر' THEN 'کراچی'
+    WHEN name = 'جون ایلیا' THEN 'امروہہ'
+    WHEN name IN ('سارہ شگفتہ','سارا شگفتہ') THEN 'گوجرانوالہ'
+    ELSE birth_city END,
+  birth_region = CASE
+    WHEN name = 'احمد فراز' THEN 'خیبر پختونخوا'
+    WHEN name = 'پروین شاکر' THEN 'سندھ'
+    WHEN name = 'جون ایلیا' THEN 'اتر پردیش'
+    WHEN name IN ('سارہ شگفتہ','سارا شگفتہ') THEN 'پنجاب'
+    ELSE birth_region END,
+  birth_country = CASE
+    WHEN name = 'جون ایلیا' THEN 'بھارت'
+    WHEN name IN ('احمد فراز','پروین شاکر','سارہ شگفتہ','سارا شگفتہ') THEN 'پاکستان'
+    ELSE birth_country END,
+  death_city = CASE
+    WHEN name IN ('احمد فراز','پروین شاکر') THEN 'اسلام آباد'
+    WHEN name IN ('جون ایلیا','سارہ شگفتہ','سارا شگفتہ') THEN 'کراچی'
+    ELSE death_city END,
+  death_region = CASE
+    WHEN name IN ('احمد فراز','پروین شاکر') THEN 'اسلام آباد کیپیٹل ٹیریٹری'
+    WHEN name IN ('جون ایلیا','سارہ شگفتہ','سارا شگفتہ') THEN 'سندھ'
+    ELSE death_region END,
+  death_country = CASE
+    WHEN name IN ('احمد فراز','پروین شاکر','جون ایلیا','سارہ شگفتہ','سارا شگفتہ') THEN 'پاکستان'
+    ELSE death_country END
+WHERE name IN ('احمد فراز','پروین شاکر','جون ایلیا','سارہ شگفتہ','سارا شگفتہ');
