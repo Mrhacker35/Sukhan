@@ -176,8 +176,10 @@ WHERE pe.poet_id = p.id AND pe.institution_id = i.id
   AND i.name = 'Syed-ul-Madaris';
 
 DELETE FROM public.poet_educations pe
-USING public.institutions i
+USING public.institutions i, public.poets p
 WHERE pe.institution_id = i.id
+  AND pe.poet_id = p.id
+  AND p.name = 'پروین شاکر'
   AND i.name = 'Harvard University';
 
 UPDATE public.institutions
