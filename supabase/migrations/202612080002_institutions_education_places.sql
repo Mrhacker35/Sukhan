@@ -167,6 +167,28 @@ GRANT SELECT ON public.institutions, public.poet_educations, public.poet_places,
 GRANT INSERT, UPDATE, DELETE ON public.institutions, public.poet_educations, public.poet_places TO authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.profile_educations TO authenticated;
 
+-- Remove incorrect legacy institutional attributions if an earlier draft of this migration
+-- was applied. Jaun's qualifications remain recorded without an invented awarding institution.
+DELETE FROM public.poet_educations pe
+USING public.poets p, public.institutions i
+WHERE pe.poet_id = p.id AND pe.institution_id = i.id
+  AND p.name = 'جون ایلیا'
+  AND i.name = 'Syed-ul-Madaris';
+
+DELETE FROM public.poet_educations pe
+USING public.institutions i
+WHERE pe.institution_id = i.id
+  AND i.name = 'Harvard University';
+
+UPDATE public.institutions
+SET is_published = false
+WHERE name IN ('Syed-ul-Madaris', 'Harvard University');
+
+-- Existing sample poet profiles are drafts until the founder explicitly approves publication.
+UPDATE public.poets
+SET is_published = false
+WHERE name IN ('احمد فراز','پروین شاکر','جون ایلیا','سارہ شگفتہ','سارا شگفتہ');
+
 -- Institution directory: all entries remain unpublished until founder approval.
 INSERT INTO public.institutions (name, city, region, country, institution_type, description, is_published)
 VALUES
