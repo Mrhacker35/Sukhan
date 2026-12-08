@@ -66,10 +66,11 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
 .verse {font-family:"Noto Nastaliq Urdu";font-size:20px;line-height:2.2;margin:16px 0}
 .roman {font:14px/1.8 Inter,sans-serif;color:var(--muted);direction:ltr}
 .author {color:var(--gold);font-size:13px;margin:10px}
-.actions {display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.actions {display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap}
 .action {
+  display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:38px;
   background:var(--bg);color:var(--text);border:1px solid var(--line);
-  border-radius:10px;padding:9px 13px;cursor:pointer;font-size:13px;
+  border-radius:10px;padding:6px 5px;cursor:pointer;font:500 12px/1.35 Inter,"Noto Sans",sans-serif;white-space:nowrap;box-sizing:border-box;
 }
 .action.active {color:#B45D67}
 .categories {display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -215,15 +216,11 @@ body.admin-mode #adminPage{display:block}
         لفظوں سے کبھی دل کی صدا بھی سن لیا کرو
         <br>خاموشیوں میں چھپی باتیں بھی پڑھ لیا کرو
       </div>
-      <div class="roman" id="featuredRoman">
-        Lafzon se kabhi dil ki sada bhi sun liya karo
-      </div>
       <div class="author">نمونہ کلام — غیر منسوب</div>
       <div class="actions">
-        <button class="action bilingual-stack" onclick="toggleRoman()"><span class="bilingual-urdu">اردو</span><span class="bilingual-en">Roman</span></button>
-        <button class="action" onclick="favoriteFeatured()">♡ پسندیدہ</button>
-        <button class="action" onclick="shareFeatured()">↗ شیئر</button>
-        <button class="action" onclick="makeImage()">▧ تصویری کارڈ</button>
+        <button class="action" onclick="favoriteFeatured()">Favorite</button>
+        <button class="action" onclick="shareFeatured()">Share</button>
+        <button class="action" onclick="makeImage()">Create Image</button>
       </div>
     </div>
 
@@ -277,7 +274,6 @@ const sample = [
   {title:"نمونہ کلام",urdu:"کچھ راستے انسان کو خود سے ملاتے ہیں",roman:"Kuch raste insan ko khud se milate hain",category:"زندگی",source:"غیر منسوب نمونہ"}
 ];
 
-let romanMode=false;
 let favorites=JSON.parse(localStorage.getItem("sukhanFav")||"[]");
 
 function toggleTheme(){
@@ -286,11 +282,6 @@ function toggleTheme(){
 }
 if(localStorage.getItem("sukhanTheme")==="dark") document.body.classList.add("dark");
 
-function toggleRoman(){
- romanMode=!romanMode;
- document.getElementById("featuredVerse").style.display=romanMode?"none":"block";
- document.getElementById("featuredRoman").style.display=romanMode?"block":"none";
-}
 function favoriteFeatured(){
  const v="featured";
  favorites.includes(v)?favorites=favorites.filter(x=>x!==v):favorites.push(v);
@@ -353,9 +344,8 @@ function showSettings(btn){
  showItems("ترتیبات",[]);
  const box=document.getElementById("results");
  const themeBtn=document.createElement("button");themeBtn.className="action bilingual-stack";setBilingualText(themeBtn,"تھیم تبدیل کریں","Change Theme");themeBtn.onclick=toggleTheme;
- const romanBtn=document.createElement("button");romanBtn.className="action";romanBtn.textContent="Urdu / Roman Urdu";romanBtn.onclick=toggleRoman;
- const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="My Account / Login";accountBtn.onclick=()=>openAccount();
- box.append(themeBtn,romanBtn,accountBtn);selectNav(btn);
+  const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="My Account / Login";accountBtn.onclick=()=>openAccount();
+ box.append(themeBtn,accountBtn);selectNav(btn);
 }
 function showCategory(category){
  showItems(category,(databasePoems.length?databasePoems:sample).filter(x=>x.category===category));
