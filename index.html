@@ -44,8 +44,8 @@ header {
   border-radius:0 0 25px 25px;
 }
 .top {display:flex;justify-content:space-between;align-items:center}
-.brand {color:#D8BC83;font-size:30px;font-weight:bold}
-.brand small {display:block;font:600 13px Inter,sans-serif;letter-spacing:2px}
+.brand {color:#D8BC83;font-size:30px;font-weight:bold;display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.55}
+.brand small {display:block;font:600 13px Inter,sans-serif;letter-spacing:1px;word-spacing:2px}
 .icon-btn {
   background:#294052;color:white;border:1px solid #536474;
   border-radius:12px;padding:10px;font-size:18px;
@@ -85,7 +85,7 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
   font-family:"Noto Nastaliq Urdu";
 }
 .poet strong {display:block;color:var(--navy);font-size:16px}
-.poet small {color:var(--muted);font:11px Inter}
+.poet small {display:block;color:var(--muted);font:11px Inter;word-spacing:1.5px;letter-spacing:.1px;margin-top:6px;line-height:1.5}
 .bottom {
   position:fixed;bottom:0;left:0;right:0;
   background:var(--card);border-top:1px solid var(--line);
@@ -126,7 +126,7 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
 @media(max-width:520px){.dialog{padding:24px 16px}.account-dialog{padding:22px 12px}}
 .login-brand{text-align:center;color:var(--navy);font-size:34px;font-weight:700;margin-bottom:4px}
 .login-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
-.login-label{display:block;color:var(--text);font-size:14px;margin:13px 0 7px;line-height:1.55}.login-label .label-urdu{display:block;direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu",serif;font-size:15px}.login-label .label-en{display:block;direction:ltr;text-align:right;font:500 12px Inter,sans-serif;color:var(--muted);margin-top:2px}
+.login-label{display:block;color:var(--text);font-size:14px;margin:13px 0 9px;line-height:1.6}.login-label .label-urdu,.bilingual-urdu{display:block;direction:rtl;font-family:"Noto Nastaliq Urdu",serif;font-size:15px;line-height:1.9;word-spacing:2px;letter-spacing:normal}.login-label .label-en,.bilingual-en{display:block;direction:ltr;font:500 12px/1.5 Inter,sans-serif;color:var(--muted);word-spacing:1.5px;letter-spacing:.1px;margin-top:6px}.bilingual-stack{display:flex;flex-direction:column;gap:5px}.bilingual-stack .bilingual-urdu,.bilingual-stack .bilingual-en{margin:0}
 .login-input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);direction:ltr;text-align:left;outline:none}
 .gmail-field{display:flex;direction:ltr;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .gmail-field input{min-width:0;flex:1;border:0;background:transparent;padding:14px;color:var(--text);outline:none;text-align:left}
@@ -174,7 +174,7 @@ body.admin-mode #adminPage{display:block}
 <div id="sukhanSplash" aria-label="سخن"><div class="splash-mark">سُخن</div><div class="splash-tag">اہلِ ذوق کا ادبی جہاں</div></div>
 <section id="authOverlay" class="overlay" hidden><div class="dialog">
 <button class="dialog-close" type="button" onclick="closeAuth()">×</button>
-<div class="login-brand">سُخن</div><p class="login-sub">SUKHAN — اہلِ ذوق کا ادبی جہاں</p>
+<div class="login-brand">سُخن</div><p class="login-sub bilingual-stack"><span class="bilingual-urdu">اہلِ ذوق کا ادبی جہاں</span><span class="bilingual-en">SUKHAN</span></p>
 <div class="auth-switch"><button type="button" id="authLoginTab" class="action active" onclick="setAuthMode('login')">Login</button><button type="button" id="authSignupTab" class="action" onclick="setAuthMode('signup')">Sign Up</button></div>
 <form id="authForm" class="auth-form">
 <div id="signupFields" hidden>
@@ -194,7 +194,7 @@ body.admin-mode #adminPage{display:block}
 <section id="adminPage"><div id="standaloneAdminAccount" class="result"></div></section>
 <header>
   <div class="top">
-    <div class="brand">سُخن <small>SUKHAN</small></div>
+    <div class="brand"><span class="bilingual-urdu">سُخن</span><small>SUKHAN</small></div>
     <div style="display:flex;gap:8px;align-items:center">
       <button class="icon-btn" id="accountButton" onclick="openAccount()" aria-label="Login">Login</button>
       <button class="icon-btn" onclick="toggleTheme()" aria-label="Change theme">☼ / ☾</button>
@@ -208,7 +208,7 @@ body.admin-mode #adminPage{display:block}
   <p id="dbStatus" class="notice" role="status">سخن کے کتب خانے سے رابطہ ہو رہا ہے...</p>
 
   <section id="home">
-    <h2>Today's Selection — آج کا انتخاب</h2>
+    <h2 class="bilingual-stack"><span class="bilingual-urdu">آج کا انتخاب</span><span class="bilingual-en">Today’s Selection</span></h2>
     <div class="featured">
       <div class="eyebrow">شعرِ امروز</div>
       <div class="verse" id="featuredVerse">
@@ -220,14 +220,14 @@ body.admin-mode #adminPage{display:block}
       </div>
       <div class="author">نمونہ کلام — غیر منسوب</div>
       <div class="actions">
-        <button class="action" onclick="toggleRoman()">اردو / Roman</button>
+        <button class="action bilingual-stack" onclick="toggleRoman()"><span class="bilingual-urdu">اردو</span><span class="bilingual-en">Roman</span></button>
         <button class="action" onclick="favoriteFeatured()">♡ پسندیدہ</button>
         <button class="action" onclick="shareFeatured()">↗ شیئر</button>
         <button class="action" onclick="makeImage()">▧ تصویری کارڈ</button>
       </div>
     </div>
 
-    <h2>Poetry Categories — شاعری کے موضوعات</h2>
+    <h2 class="bilingual-stack"><span class="bilingual-urdu">شاعری کے موضوعات</span><span class="bilingual-en">Poetry Categories</span></h2>
     <div class="categories">
       <button class="category" onclick="showCategory('محبت')">محبت</button>
       <button class="category" onclick="showCategory('جدائی')">جدائی</button>
@@ -237,7 +237,7 @@ body.admin-mode #adminPage{display:block}
       <button class="category" onclick="showCategory('امید')">امید</button>
     </div>
 
-    <h2>Featured Poets — منتخب شعراء</h2>
+    <h2 class="bilingual-stack"><span class="bilingual-urdu">منتخب شعراء</span><span class="bilingual-en">Featured Poets</span></h2>
     <div class="poets">
       <div class="poet"><strong>احمد فراز</strong><small>Ahmad Faraz</small></div>
       <div class="poet"><strong>پروین شاکر</strong><small>Parveen Shakir</small></div>
@@ -310,7 +310,7 @@ function makeImage(){
  x.fillStyle="#172B3B";x.fillRect(0,0,900,650);
  x.strokeStyle="#B99A60";x.lineWidth=5;x.strokeRect(35,35,830,580);
  x.fillStyle="#D8BC83";x.textAlign="center";
- x.font="bold 48px sans-serif";x.fillText("سُخن | SUKHAN",450,145);
+ x.font="bold 48px sans-serif";x.fillText("سُخن",450,125);x.font="600 20px Inter,sans-serif";x.fillText("SUKHAN",450,165);
  x.fillStyle="#FFFFFF";x.font="34px sans-serif";
  x.fillText("لفظوں سے کبھی دل کی صدا بھی سن لیا کرو",450,300);
  x.fillText("خاموشیوں میں چھپی باتیں بھی پڑھ لیا کرو",450,380);
@@ -348,10 +348,11 @@ function showFavorites(btn){
  const items=favorites.includes("featured")?[{title:"آج کا انتخاب",urdu:"لفظوں سے کبھی دل کی صدا بھی سن لیا کرو",category:"پسندیدہ",source:"غیر منسوب نمونہ"}]:[];
  showItems("پسندیدہ اشعار",items);selectNav(btn);
 }
+function setBilingualText(element,urdu,english){const u=document.createElement("span");u.className="bilingual-urdu";u.textContent=urdu;const e=document.createElement("span");e.className="bilingual-en";e.textContent=english;element.replaceChildren(u,e);}
 function showSettings(btn){
  showItems("ترتیبات",[]);
  const box=document.getElementById("results");
- const themeBtn=document.createElement("button");themeBtn.className="action";themeBtn.textContent="Change Theme — تھیم تبدیل کریں";themeBtn.onclick=toggleTheme;
+ const themeBtn=document.createElement("button");themeBtn.className="action bilingual-stack";setBilingualText(themeBtn,"تھیم تبدیل کریں","Change Theme");themeBtn.onclick=toggleTheme;
  const romanBtn=document.createElement("button");romanBtn.className="action";romanBtn.textContent="Urdu / Roman Urdu";romanBtn.onclick=toggleRoman;
  const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="My Account / Login";accountBtn.onclick=()=>openAccount();
  box.append(themeBtn,romanBtn,accountBtn);selectNav(btn);
