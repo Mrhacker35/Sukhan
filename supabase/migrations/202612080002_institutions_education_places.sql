@@ -232,7 +232,7 @@ FROM (VALUES
   ('سارہ شگفتہ',NULL,NULL,'secondary','Matriculation',NULL,'Khoj (Punjab University, 2012) says she completed Matric after marriage; Rekhta says she could not pass matriculation.','disputed','https://pu.edu.pk/images/journal/punjabi/PDF/Khoj-69.pdf','Dr Shaheen Karamat, Khoj 69, pp. 53–58; contrast Rekhta: https://www.rekhta.org/poets/sara-shagufta/profile'),
   ('سارہ شگفتہ',NULL,NULL,'higher_secondary','F.A.','Arts','Khoj (Punjab University, 2012) says she completed F.A.; the awarding institution is not identified in the article.','disputed','https://pu.edu.pk/images/journal/punjabi/PDF/Khoj-69.pdf','Dr Shaheen Karamat, Khoj 69, pp. 53–58; source discrepancy retained rather than resolved by assumption.')
 ) AS v(poet_name, institution_name, institution_city, education_level, qualification, field_of_study, notes, verification_status, source_url, source_note)
-JOIN public.poets p ON p.name = v.poet_name
+JOIN public.poets p ON p.name IN (v.poet_name, CASE WHEN v.poet_name = 'سارہ شگفتہ' THEN 'سارا شگفتہ' ELSE v.poet_name END)
 LEFT JOIN public.institutions i ON i.name = v.institution_name AND i.city = v.institution_city
 WHERE (v.institution_name IS NULL OR i.id IS NOT NULL)
   AND NOT EXISTS (
