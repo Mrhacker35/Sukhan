@@ -64,15 +64,20 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
 }
 .eyebrow {color:var(--gold);font-size:12px;font-weight:bold}
 .verse {font-family:"Noto Nastaliq Urdu";font-size:20px;line-height:2.2;margin:16px 0}
-.roman {font:14px/1.8 Inter,sans-serif;color:var(--muted);direction:ltr}
 .author {color:var(--gold);font-size:13px;margin:10px}
+/* Shared Sukhan design system: compact, consistent action controls for current and future sections. */
 .actions {display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap}
 .action {
-  display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:38px;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:40px;min-width:0;width:auto;
   background:var(--bg);color:var(--text);border:1px solid var(--line);
-  border-radius:10px;padding:6px 5px;cursor:pointer;font:500 12px/1.35 Inter,"Noto Sans",sans-serif;white-space:nowrap;box-sizing:border-box;
+  border-radius:10px;padding:6px 11px;cursor:pointer;
+  font:500 12px/1.35 Inter,"Noto Sans",sans-serif;
+  white-space:nowrap;box-sizing:border-box;flex:1 1 0;
 }
 .action.active {color:#B45D67}
+.action.bilingual-stack {font-family:inherit;gap:3px;line-height:1.35}
+.action:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
 .categories {display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .category {
   background:var(--card);border:1px solid var(--line);
@@ -344,7 +349,7 @@ function showSettings(btn){
  showItems("ترتیبات",[]);
  const box=document.getElementById("results");
  const themeBtn=document.createElement("button");themeBtn.className="action bilingual-stack";setBilingualText(themeBtn,"تھیم تبدیل کریں","Change Theme");themeBtn.onclick=toggleTheme;
-  const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="My Account / Login";accountBtn.onclick=()=>openAccount();
+ const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="My Account / Login";accountBtn.onclick=()=>openAccount();
  box.append(themeBtn,accountBtn);selectNav(btn);
 }
 function showCategory(category){
