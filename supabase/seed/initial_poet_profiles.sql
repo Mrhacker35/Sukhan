@@ -1,7 +1,8 @@
 -- Sukhan: researched initial poet biographies (draft / unpublished)
 -- This script updates existing records and inserts any missing poet profile.
 -- It deliberately keeps all four profiles unpublished until founder approval.
--- Sara Shagufta's exact birth day/month is not stored because sources disagree.
+-- Sara Shagufta's birth date uses the two sources agreeing on 31 October 1954;
+-- the conflicting 14 October date is retained in the biography as a source discrepancy.
 
 BEGIN;
 
