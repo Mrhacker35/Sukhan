@@ -106,7 +106,24 @@ h2 {font-size:19px;color:var(--navy);margin:22px 0 12px}
 }
 [dir="ltr"] .verse {font-family:Inter,sans-serif;line-height:1.8}
 
-#loginPage{max-width:460px;margin:7vh auto;padding:28px 22px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 35px rgba(23,43,59,.08)}
+#loginPage{display:none}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(8,18,27,.68);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.overlay[hidden]{display:none}
+.dialog{position:relative;width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 20px;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.account-dialog{width:min(100%,900px)}
+.dialog-close{position:absolute;top:10px;left:12px;border:0;background:transparent;color:var(--muted);font-size:28px;cursor:pointer}
+.auth-switch{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+.auth-switch .active{border-color:var(--gold);color:var(--gold)}
+.auth-form{display:grid;gap:2px}
+.auth-form [hidden]{display:none!important}
+#poetFields{padding:10px 0;border-top:1px solid var(--line);margin-top:8px}
+#sukhanSplash{position:fixed;inset:0;z-index:100;background:#172B3B;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#D8BC83;animation:splashFade 1.9s ease forwards;pointer-events:none}
+.splash-mark{font-family:"Noto Nastaliq Urdu";font-size:58px;animation:splashRise 1.1s ease both}
+.splash-tag{font-family:"Noto Nastaliq Urdu";font-size:15px;color:#F7F3EA;opacity:0;animation:splashTag .7s ease .35s forwards}
+@keyframes splashFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes splashRise{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes splashTag{to{opacity:1}}
+@media(max-width:520px){.dialog{padding:24px 16px}.account-dialog{padding:22px 12px}}
 .login-brand{text-align:center;color:var(--navy);font-size:34px;font-weight:700;margin-bottom:4px}
 .login-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
 .login-label{display:block;color:var(--text);font-size:14px;margin:13px 0 7px}
@@ -154,25 +171,34 @@ body:not(.authenticated):not(.admin-mode) header,body:not(.authenticated):not(.a
 </head>
 
 <body>
-<section id="loginPage">
-  <div class="login-brand">سُخن</div>
-  <p class="login-sub">SUKHAN — اہلِ ذوق کا ادبی جہاں</p>
-  <form id="standaloneLoginForm">
-    <label class="login-label" for="loginUsername">یوزر نیم (Username) — لازمی</label>
-    <input class="login-input" id="loginUsername" type="text" maxlength="30" autocomplete="username" placeholder="اپنا یوزر نیم لکھیں" required>
-    <label class="login-label" for="loginGmail">جی میل (Gmail)</label>
-    <input class="login-input" id="loginGmail" type="email" inputmode="email" autocomplete="email" placeholder="مکمل Gmail درج کریں (example@gmail.com)" required>
-    <label class="login-label" for="loginPassword">پاس ورڈ (Password)</label>
-    <input class="login-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="اپنا پاس ورڈ لکھیں" required>
-    <button class="login-submit" id="loginSubmit" type="submit">لاگ اِن کریں</button>
-    <p id="loginStatus" class="notice" role="status">یوزر نیم، جی میل اور پاس ورڈ درج کریں۔</p>
-  </form>
-</section>
+<div id="sukhanSplash" aria-label="سخن"><div class="splash-mark">سُخن</div><div class="splash-tag">اہلِ ذوق کا ادبی جہاں</div></div>
+<section id="authOverlay" class="overlay" hidden><div class="dialog">
+<button class="dialog-close" type="button" onclick="closeAuth()">×</button>
+<div class="login-brand">سُخن</div><p class="login-sub">SUKHAN — اہلِ ذوق کا ادبی جہاں</p>
+<div class="auth-switch"><button type="button" id="authLoginTab" class="action active" onclick="setAuthMode('login')">لاگ اِن</button><button type="button" id="authSignupTab" class="action" onclick="setAuthMode('signup')">نیا اکاؤنٹ</button></div>
+<form id="authForm" class="auth-form">
+<div id="signupFields" hidden>
+<label class="login-label" for="accountType">اکاؤنٹ کی قسم</label><select id="accountType" class="search" onchange="togglePoetFields()"><option value="reader">عام صارف</option><option value="poet">شاعر</option></select>
+<div id="poetFields" hidden>
+<label class="login-label" for="realName">اصل نام</label><input class="login-input" id="realName" autocomplete="name" placeholder="اپنا اصل نام">
+<label class="login-label" for="penName">تخلص</label><input class="login-input" id="penName" placeholder="اپنا ادبی تخلص">
+<label class="login-label" for="poetCity">شہر</label><input class="login-input" id="poetCity" placeholder="اپنے شہر کا نام">
+<label class="login-label" for="institution">اسکول / یونیورسٹی <small>(اختیاری)</small></label><input class="login-input" id="institution" placeholder="تعلیمی ادارے کا نام">
+<label class="login-label" for="birthDate">تاریخِ پیدائش</label><input class="login-input" id="birthDate" type="date">
+</div></div>
+<label class="login-label" for="authEmail">ای میل</label><input class="login-input" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+<label class="login-label" for="authPassword">پاس ورڈ</label><input class="login-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="کم از کم 6 حروف" required>
+<button class="login-submit" id="authSubmit" type="submit">لاگ اِن کریں</button><p id="authMessage" class="notice" role="status"></p>
+</form></div></section>
+<section id="accountOverlay" class="overlay" hidden><div class="dialog account-dialog"><button class="dialog-close" type="button" onclick="closeAccount()">×</button><div id="accountContent"></div></div></section>
 <section id="adminPage"><div id="standaloneAdminAccount" class="result"></div></section>
 <header>
   <div class="top">
     <div class="brand">سُخن <small>SUKHAN</small></div>
-    <button class="icon-btn" onclick="toggleTheme()" aria-label="Change theme">☼ / ☾</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="icon-btn" id="accountButton" onclick="openAccount()" aria-label="اکاؤنٹ">لاگ اِن</button>
+      <button class="icon-btn" onclick="toggleTheme()" aria-label="Change theme">☼ / ☾</button>
+    </div>
   </div>
   <div class="tagline">اہلِ ذوق کا ادبی جہاں</div>
 </header>
@@ -325,37 +351,10 @@ function showFavorites(btn){
 function showSettings(btn){
  showItems("ترتیبات",[]);
  const box=document.getElementById("results");
- const themeBtn=document.createElement("button");
- themeBtn.className="action";themeBtn.textContent="تھیم تبدیل کریں";themeBtn.onclick=toggleTheme;
- const romanBtn=document.createElement("button");
- romanBtn.className="action";romanBtn.textContent="اردو / Roman Urdu";romanBtn.onclick=toggleRoman;
- box.append(themeBtn,romanBtn);
- const divider=document.createElement("h2");divider.textContent="ایڈمن لاگ اِن";box.appendChild(divider);
- const status=document.createElement("p");status.id="authStatus";status.className="notice";status.textContent="ایڈمن اکاؤنٹ سے لاگ اِن کریں۔";box.appendChild(status);
- const form=document.createElement("form");form.id="adminLoginForm";
- form.style.display="grid";form.style.gap="10px";
- const email=document.createElement("input");email.type="email";email.autocomplete="username";email.required=true;email.placeholder="ای میل";email.className="search";
- const password=document.createElement("input");password.type="password";password.autocomplete="current-password";password.required=true;password.placeholder="پاس ورڈ";password.className="search";
- const submit=document.createElement("button");submit.type="submit";submit.className="action";submit.textContent="لاگ اِن کریں";
- form.append(email,password,submit);box.appendChild(form);
- const account=document.createElement("div");account.id="adminAccount";account.className="result";account.hidden=true;box.appendChild(account);
- form.addEventListener("submit",async event=>{
-  event.preventDefault();submit.disabled=true;status.textContent="لاگ اِن ہو رہا ہے...";
-  try{
-   const {data,error}=await sukhSupabase.auth.signInWithPassword({email:email.value.trim(),password:password.value});
-   if(error) throw error;
-   if(data.user?.app_metadata?.role!=="admin"){
-    status.textContent="یہ اکاؤنٹ ایڈمن کے طور پر مجاز نہیں ہے۔";
-    await sukhSupabase.auth.signOut();
-    return;
-   }
-   status.textContent="ایڈمن لاگ اِن کامیاب ہوگیا۔";
-   form.hidden=true;account.hidden=false;
-   renderAdminPanel(account,data.user.email||"ایڈمن",status,form);
-  }catch(error){status.textContent="لاگ اِن ناکام: "+(error.message||"نامعلوم خرابی");}
-  finally{submit.disabled=false;}
- });
- selectNav(btn);
+ const themeBtn=document.createElement("button");themeBtn.className="action";themeBtn.textContent="تھیم تبدیل کریں";themeBtn.onclick=toggleTheme;
+ const romanBtn=document.createElement("button");romanBtn.className="action";romanBtn.textContent="اردو / Roman Urdu";romanBtn.onclick=toggleRoman;
+ const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="میرا اکاؤنٹ / لاگ اِن";accountBtn.onclick=()=>openAccount();
+ box.append(themeBtn,romanBtn,accountBtn);selectNav(btn);
 }
 function showCategory(category){
  showItems(category,(databasePoems.length?databasePoems:sample).filter(x=>x.category===category));
@@ -406,7 +405,7 @@ function renderAdminPanel(account,email,status,loginForm){
  const usersTab=makeTab("صارفین",()=>showAdminPlaceholder(panel,"صارفین کا انتظام","صارفین کے اکاؤنٹس اور اختیارات کا انتظام بعد کے مرحلے میں شامل ہوگا۔"));
  const refresh=document.createElement("button");refresh.className="action";refresh.textContent="مواد تازہ کریں";
  const logout=document.createElement("button");logout.type="button";logout.className="action";logout.textContent="لاگ آؤٹ";
- logout.onclick=async()=>{await sukhSupabase.auth.signOut();account.hidden=true;document.body.classList.remove("admin-mode");document.getElementById("loginPage").hidden=false;status.textContent="آپ لاگ آؤٹ ہو چکے ہیں۔";};
+ logout.onclick=async()=>{await sukhSupabase.auth.signOut();closeAccount();};
  refresh.onclick=async()=>{refresh.disabled=true;await connectSukhanDatabase();renderAdminPanel(account,email,status,loginForm);};
  const note=document.createElement("p");note.className="notice";note.textContent="اہم: مواد پہلے غیر شائع شدہ محفوظ ہوگا۔ صرف تصدیق شدہ حوالہ اور اشاعتی اجازت کے بعد اسے شائع کیا جائے گا۔";
  tabs.append(homeTab,poetTab,poemTab,booksTab,publishTab,usersTab);
@@ -511,52 +510,93 @@ async function connectSukhanDatabase(){
  }
 }
 
-async function openStandaloneDashboard(user, enteredUsername){
- document.body.classList.add("admin-mode");
- document.getElementById("loginPage").hidden=true;
- const account=document.getElementById("standaloneAdminAccount");
- account.hidden=false;
- const status=document.createElement("p");status.className="notice";status.textContent="ایڈمن اکاؤنٹ فعال ہے۔";
- renderAdminPanel(account, enteredUsername+" · "+user.email, status, document.getElementById("loginPage"));
+let currentSukhanUser=null,currentSukhanProfile=null,authMode="login";
+function openAuth(mode="login"){setAuthMode(mode);document.getElementById("authOverlay").hidden=false;}
+function closeAuth(){document.getElementById("authOverlay").hidden=true;}
+function setAuthMode(mode){
+ authMode=mode;const signup=mode==="signup";
+ document.getElementById("signupFields").hidden=!signup;
+ document.getElementById("authLoginTab").classList.toggle("active",!signup);
+ document.getElementById("authSignupTab").classList.toggle("active",signup);
+ document.getElementById("authSubmit").textContent=signup?"اکاؤنٹ بنائیں":"لاگ اِن کریں";
+ document.getElementById("authMessage").textContent="";
+ document.getElementById("authPassword").autocomplete=signup?"new-password":"current-password";
+ togglePoetFields();
 }
-document.getElementById("standaloneLoginForm").addEventListener("submit",async event=>{
+function togglePoetFields(){
+ const show=authMode==="signup"&&document.getElementById("accountType").value==="poet";
+ document.getElementById("poetFields").hidden=!show;
+ ["realName","penName","poetCity","birthDate"].forEach(id=>document.getElementById(id).required=show);
+}
+function refreshAccountButton(user){
+ const btn=document.getElementById("accountButton");if(!btn)return;
+ btn.textContent=user?(user.app_metadata?.role==="admin"?"ایڈمن پروفائل":"میرا اکاؤنٹ"):"لاگ اِن";
+}
+async function loadMyProfile(user){
+ const {data,error}=await sukhSupabase.from("profiles").select("id,display_name,account_type").eq("id",user.id).maybeSingle();
+ if(error){console.warn("Profile load:",error.message);currentSukhanProfile=null;return;}
+ currentSukhanProfile=data;
+}
+async function openAccount(){
+ if(!currentSukhanUser){openAuth("login");return;}
+ await loadMyProfile(currentSukhanUser);
+ const host=document.getElementById("accountContent");host.replaceChildren();
+ const isAdmin=currentSukhanUser.app_metadata?.role==="admin";
+ const title=document.createElement("h2");title.textContent=isAdmin?"سخن — بانی و ایڈمن":"میرا اکاؤنٹ";host.appendChild(title);
+ const info=document.createElement("div");info.className="result";
+ const display=currentSukhanProfile?.display_name||currentSukhanUser.user_metadata?.real_name||currentSukhanUser.email;
+ const line=document.createElement("p");line.textContent="نام: "+display;
+ const email=document.createElement("p");email.textContent="ای میل: "+currentSukhanUser.email;
+ const kind=document.createElement("p");kind.textContent=isAdmin?"اکاؤنٹ: مرکزی ایڈمن":("اکاؤنٹ: "+(currentSukhanProfile?.account_type==="poet"?"شاعر":"عام صارف"));
+ info.append(line,email,kind);host.appendChild(info);
+ if(isAdmin){
+  const adminHost=document.createElement("div");adminHost.className="result";adminHost.style.marginTop="14px";host.appendChild(adminHost);
+  const status=document.createElement("p");status.className="notice";status.textContent="محفوظ ایڈمن شناخت تصدیق شدہ ہے۔";
+  renderAdminPanel(adminHost,currentSukhanUser.email,status,null);
+ }else if(currentSukhanProfile?.account_type==="poet"){
+  const poetBox=document.createElement("div");poetBox.className="result";poetBox.style.marginTop="14px";
+  poetBox.textContent="آپ کا شاعر اکاؤنٹ فعال ہے۔ شاعر پروفائل اور شاعری کی اشاعت منظوری کے نظام کے تحت ہوگی۔";host.appendChild(poetBox);
+ }
+ const logout=document.createElement("button");logout.className="action";logout.textContent="لاگ آؤٹ";logout.onclick=async()=>{await sukhSupabase.auth.signOut();closeAccount();};host.appendChild(logout);
+ document.getElementById("accountOverlay").hidden=false;
+}
+function closeAccount(){document.getElementById("accountOverlay").hidden=true;}
+document.getElementById("authForm").addEventListener("submit",async event=>{
  event.preventDefault();
- const form=event.currentTarget;
- const username=document.getElementById("loginUsername").value.trim();
- const email=document.getElementById("loginGmail").value.trim().toLowerCase();
- const password=document.getElementById("loginPassword").value;
- const status=document.getElementById("loginStatus");
- const submit=document.getElementById("loginSubmit");
- if(!username||!email||!password){status.textContent="تینوں خانے پُر کرنا ضروری ہیں۔";return;}
- if(!/^[^\s@]+@gmail\.com$/i.test(email)){status.textContent="براہِ کرم مکمل Gmail درج کریں، مثلاً name@gmail.com۔";return;}
+ const submit=document.getElementById("authSubmit"),message=document.getElementById("authMessage");
  if(submit.disabled)return;
- submit.disabled=true;status.textContent="لاگ اِن ہو رہا ہے...";
+ const email=document.getElementById("authEmail").value.trim().toLowerCase(),password=document.getElementById("authPassword").value;
+ submit.disabled=true;message.textContent=authMode==="signup"?"اکاؤنٹ بنایا جا رہا ہے...":"لاگ اِن ہو رہا ہے...";
  try{
-  const {data,error}=await sukhSupabase.auth.signInWithPassword({email,password});
-  if(error) throw error;
-  if(data.user?.app_metadata?.role!=="admin"){
-   await sukhSupabase.auth.signOut();
-   throw new Error("یہ اکاؤنٹ ایڈمن کے طور پر مجاز نہیں ہے۔");
+  if(authMode==="signup"){
+   const accountType=document.getElementById("accountType").value,metadata={account_type:accountType};
+   if(accountType==="poet"){
+    metadata.real_name=document.getElementById("realName").value.trim();
+    metadata.pen_name=document.getElementById("penName").value.trim();
+    metadata.city=document.getElementById("poetCity").value.trim();
+    metadata.institution=document.getElementById("institution").value.trim();
+    metadata.birth_date=document.getElementById("birthDate").value;
+    if(!metadata.real_name||!metadata.pen_name||!metadata.city||!metadata.birth_date)throw new Error("شاعر کے تمام لازمی خانے پُر کریں۔");
+   }
+   const {data,error}=await sukhSupabase.auth.signUp({email,password,options:{data:metadata}});
+   if(error)throw error;
+   if(data.session){message.textContent="اکاؤنٹ بن گیا۔ سخن میں خوش آمدید!";closeAuth();}
+   else message.textContent="اکاؤنٹ بن گیا۔ اپنی ای میل میں تصدیقی لنک کھولیں، پھر لاگ اِن کریں۔";
+  }else{
+   const {error}=await sukhSupabase.auth.signInWithPassword({email,password});if(error)throw error;
+   message.textContent="لاگ اِن کامیاب ہوگیا۔";closeAuth();
   }
-  await openStandaloneDashboard(data.user,username);
-  // Save the display username without delaying the successful login screen.
-  sukhSupabase.auth.updateUser({data:{username}}).catch(error=>console.warn("Username metadata update:",error.message));
- }catch(error){status.textContent="لاگ اِن ناکام: "+(error.message||"نامعلوم خرابی");}
+ }catch(error){message.textContent=error.message||"عمل مکمل نہیں ہوسکا۔";}
  finally{submit.disabled=false;}
+});
+sukhSupabase.auth.onAuthStateChange((_event,session)=>{
+ currentSukhanUser=session?.user||null;refreshAccountButton(currentSukhanUser);
+ if(!currentSukhanUser)currentSukhanProfile=null;
 });
 async function initializeSukhan(){
  await connectSukhanDatabase();
- const {data}=await sukhSupabase.auth.getSession();
- const user=data?.session?.user;
- if(user?.app_metadata?.role==="admin"){
-  const username=user.user_metadata?.username||user.email.split("@")[0];
-  await openStandaloneDashboard(user,username);
- }else if(user){
-  await sukhSupabase.auth.signOut();
- }
+ const {data}=await sukhSupabase.auth.getSession();currentSukhanUser=data?.session?.user||null;
+ refreshAccountButton(currentSukhanUser);if(currentSukhanUser)await loadMyProfile(currentSukhanUser);
 }
 initializeSukhan();
-
-</script>
-</body>
-</html>
+setTimeout(()=>{const splash=document.getElementById("sukhanSplash");if(splash)splash.remove();},2100);
