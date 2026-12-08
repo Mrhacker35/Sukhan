@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#172B3B">
 <title>سخن | Sukhan</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -175,20 +175,20 @@ body.admin-mode #adminPage{display:block}
 <section id="authOverlay" class="overlay" hidden><div class="dialog">
 <button class="dialog-close" type="button" onclick="closeAuth()">×</button>
 <div class="login-brand">سُخن</div><p class="login-sub">SUKHAN — اہلِ ذوق کا ادبی جہاں</p>
-<div class="auth-switch"><button type="button" id="authLoginTab" class="action active" onclick="setAuthMode('login')">لاگ اِن</button><button type="button" id="authSignupTab" class="action" onclick="setAuthMode('signup')">نیا اکاؤنٹ</button></div>
+<div class="auth-switch"><button type="button" id="authLoginTab" class="action active" onclick="setAuthMode('login')">Login</button><button type="button" id="authSignupTab" class="action" onclick="setAuthMode('signup')">Sign Up</button></div>
 <form id="authForm" class="auth-form">
 <div id="signupFields" hidden>
-<label class="login-label" for="accountType">اکاؤنٹ کی قسم</label><select id="accountType" class="search" onchange="togglePoetFields()"><option value="reader">عام صارف</option><option value="poet">شاعر</option></select>
+<label class="login-label" for="accountType">Account Type</label><select id="accountType" class="search" onchange="togglePoetFields()"><option value="reader">Reader — عام صارف</option><option value="poet">Poet — شاعر</option></select>
 <div id="poetFields" hidden>
-<label class="login-label" for="realName">اصل نام</label><input class="login-input" id="realName" autocomplete="name" placeholder="اپنا اصل نام">
-<label class="login-label" for="penName">تخلص</label><input class="login-input" id="penName" placeholder="اپنا ادبی تخلص">
-<label class="login-label" for="poetCity">شہر</label><input class="login-input" id="poetCity" placeholder="اپنے شہر کا نام">
-<label class="login-label" for="institution">اسکول / یونیورسٹی <small>(اختیاری)</small></label><input class="login-input" id="institution" placeholder="تعلیمی ادارے کا نام">
-<label class="login-label" for="birthDate">تاریخِ پیدائش</label><input class="login-input" id="birthDate" type="date">
+<label class="login-label" for="realName">Real Name — اصل نام</label><input class="login-input" id="realName" autocomplete="name" placeholder="اپنا اصل نام">
+<label class="login-label" for="penName">Pen Name — تخلص</label><input class="login-input" id="penName" placeholder="اپنا ادبی تخلص">
+<label class="login-label" for="poetCity">City — شہر</label><input class="login-input" id="poetCity" placeholder="اپنے شہر کا نام">
+<label class="login-label" for="institution">School / University <small>(Optional — اختیاری)</small></label><input class="login-input" id="institution" placeholder="تعلیمی ادارے کا نام">
+<label class="login-label" for="birthDate">Date of Birth — تاریخِ پیدائش</label><input class="login-input" id="birthDate" type="date">
 </div></div>
-<label class="login-label" for="authEmail">ای میل</label><input class="login-input" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
-<label class="login-label" for="authPassword">پاس ورڈ</label><input class="login-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="کم از کم 6 حروف" required>
-<button class="login-submit" id="authSubmit" type="submit">لاگ اِن کریں</button><p id="authMessage" class="notice" role="status"></p>
+<label class="login-label" for="authEmail">Email — ای میل</label><input class="login-input" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+<label class="login-label" for="authPassword">Password — پاس ورڈ</label><input class="login-input" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="کم از کم 6 حروف" required>
+<button class="login-submit" id="authSubmit" type="submit">Login</button><p id="authMessage" class="notice" role="status"></p>
 </form></div></section>
 <section id="accountOverlay" class="overlay" hidden><div class="dialog account-dialog"><button class="dialog-close" type="button" onclick="closeAccount()">×</button><div id="accountContent"></div></div></section>
 <section id="adminPage"><div id="standaloneAdminAccount" class="result"></div></section>
@@ -196,7 +196,7 @@ body.admin-mode #adminPage{display:block}
   <div class="top">
     <div class="brand">سُخن <small>SUKHAN</small></div>
     <div style="display:flex;gap:8px;align-items:center">
-      <button class="icon-btn" id="accountButton" onclick="openAccount()" aria-label="اکاؤنٹ">لاگ اِن</button>
+      <button class="icon-btn" id="accountButton" onclick="openAccount()" aria-label="Login">Login</button>
       <button class="icon-btn" onclick="toggleTheme()" aria-label="Change theme">☼ / ☾</button>
     </div>
   </div>
@@ -208,7 +208,7 @@ body.admin-mode #adminPage{display:block}
   <p id="dbStatus" class="notice" role="status">سخن کے کتب خانے سے رابطہ ہو رہا ہے...</p>
 
   <section id="home">
-    <h2>آج کا انتخاب</h2>
+    <h2>Today's Selection — آج کا انتخاب</h2>
     <div class="featured">
       <div class="eyebrow">شعرِ امروز</div>
       <div class="verse" id="featuredVerse">
@@ -227,7 +227,7 @@ body.admin-mode #adminPage{display:block}
       </div>
     </div>
 
-    <h2>شاعری کے موضوعات</h2>
+    <h2>Poetry Categories — شاعری کے موضوعات</h2>
     <div class="categories">
       <button class="category" onclick="showCategory('محبت')">محبت</button>
       <button class="category" onclick="showCategory('جدائی')">جدائی</button>
@@ -237,7 +237,7 @@ body.admin-mode #adminPage{display:block}
       <button class="category" onclick="showCategory('امید')">امید</button>
     </div>
 
-    <h2>منتخب شعراء</h2>
+    <h2>Featured Poets — منتخب شعراء</h2>
     <div class="poets">
       <div class="poet"><strong>احمد فراز</strong><small>Ahmad Faraz</small></div>
       <div class="poet"><strong>پروین شاکر</strong><small>Parveen Shakir</small></div>
@@ -256,11 +256,11 @@ body.admin-mode #adminPage{display:block}
 </main>
 
 <nav class="bottom">
-  <button class="selected" onclick="goHome(this)"><span>⌂</span>ہوم</button>
-  <button onclick="showAll(this)"><span>▤</span>شاعری</button>
-  <button onclick="showPoets(this)"><span>♙</span>شعراء</button>
-  <button onclick="showFavorites(this)"><span>♡</span>پسندیدہ</button>
-  <button onclick="showSettings(this)"><span>⚙</span>ترتیبات</button>
+  <button class="selected" onclick="goHome(this)"><span>⌂</span>Home</button>
+  <button onclick="showAll(this)"><span>▤</span>Poetry</button>
+  <button onclick="showPoets(this)"><span>♙</span>Poets</button>
+  <button onclick="showFavorites(this)"><span>♡</span>Favorites</button>
+  <button onclick="showSettings(this)"><span>⚙</span>Settings</button>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -351,9 +351,9 @@ function showFavorites(btn){
 function showSettings(btn){
  showItems("ترتیبات",[]);
  const box=document.getElementById("results");
- const themeBtn=document.createElement("button");themeBtn.className="action";themeBtn.textContent="تھیم تبدیل کریں";themeBtn.onclick=toggleTheme;
- const romanBtn=document.createElement("button");romanBtn.className="action";romanBtn.textContent="اردو / Roman Urdu";romanBtn.onclick=toggleRoman;
- const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="میرا اکاؤنٹ / لاگ اِن";accountBtn.onclick=()=>openAccount();
+ const themeBtn=document.createElement("button");themeBtn.className="action";themeBtn.textContent="Change Theme — تھیم تبدیل کریں";themeBtn.onclick=toggleTheme;
+ const romanBtn=document.createElement("button");romanBtn.className="action";romanBtn.textContent="Urdu / Roman Urdu";romanBtn.onclick=toggleRoman;
+ const accountBtn=document.createElement("button");accountBtn.className="action";accountBtn.textContent="My Account / Login";accountBtn.onclick=()=>openAccount();
  box.append(themeBtn,romanBtn,accountBtn);selectNav(btn);
 }
 function showCategory(category){
@@ -518,7 +518,7 @@ function setAuthMode(mode){
  document.getElementById("signupFields").hidden=!signup;
  document.getElementById("authLoginTab").classList.toggle("active",!signup);
  document.getElementById("authSignupTab").classList.toggle("active",signup);
- document.getElementById("authSubmit").textContent=signup?"اکاؤنٹ بنائیں":"لاگ اِن کریں";
+ document.getElementById("authSubmit").textContent=signup?"Create Account":"Login";
  document.getElementById("authMessage").textContent="";
  document.getElementById("authPassword").autocomplete=signup?"new-password":"current-password";
  togglePoetFields();
@@ -530,7 +530,7 @@ function togglePoetFields(){
 }
 function refreshAccountButton(user){
  const btn=document.getElementById("accountButton");if(!btn)return;
- btn.textContent=user?(user.app_metadata?.role==="admin"?"ایڈمن پروفائل":"میرا اکاؤنٹ"):"لاگ اِن";
+ btn.textContent=user?(user.app_metadata?.role==="admin"?"Admin Profile":"My Account"):"Login";
 }
 async function loadMyProfile(user){
  const {data,error}=await sukhSupabase.from("profiles").select("id,display_name,account_type").eq("id",user.id).maybeSingle();
@@ -594,9 +594,14 @@ sukhSupabase.auth.onAuthStateChange((_event,session)=>{
  if(!currentSukhanUser)currentSukhanProfile=null;
 });
 async function initializeSukhan(){
- await connectSukhanDatabase();
- const {data}=await sukhSupabase.auth.getSession();currentSukhanUser=data?.session?.user||null;
- refreshAccountButton(currentSukhanUser);if(currentSukhanUser)await loadMyProfile(currentSukhanUser);
+ // Restore the saved login immediately; load public catalogue in parallel.
+ const sessionTask=sukhSupabase.auth.getSession();
+ const catalogueTask=connectSukhanDatabase();
+ const {data}=await sessionTask;
+ currentSukhanUser=data?.session?.user||null;
+ refreshAccountButton(currentSukhanUser);
+ if(currentSukhanUser) loadMyProfile(currentSukhanUser);
+ catalogueTask.catch(error=>console.warn("Catalogue loading:",error));
 }
 initializeSukhan();
-setTimeout(()=>{const splash=document.getElementById("sukhanSplash");if(splash)splash.remove();},2100);
+setTimeout(()=>{const splash=document.getElementById("sukhanSplash");if(splash)splash.remove();},900);
