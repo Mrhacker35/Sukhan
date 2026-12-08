@@ -79,6 +79,8 @@ CREATE INDEX IF NOT EXISTS poet_educations_poet_id_idx ON public.poet_educations
 CREATE INDEX IF NOT EXISTS poet_educations_institution_id_idx ON public.poet_educations(institution_id);
 CREATE INDEX IF NOT EXISTS poet_places_poet_id_idx ON public.poet_places(poet_id);
 CREATE INDEX IF NOT EXISTS poet_places_city_idx ON public.poet_places(city);
+CREATE UNIQUE INDEX IF NOT EXISTS poet_places_unique_fact_idx
+  ON public.poet_places (poet_id, place_type, city, COALESCE(source_url, ''));
 CREATE INDEX IF NOT EXISTS profile_educations_profile_id_idx ON public.profile_educations(profile_id);
 CREATE INDEX IF NOT EXISTS profile_educations_institution_id_idx ON public.profile_educations(institution_id);
 
@@ -231,7 +233,8 @@ FROM (VALUES
   ('سارا شگفتہ','death','Karachi','Sindh','Pakistan','Died in Drigh Colony, Karachi.','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.'),
   ('سارا شگفتہ','residence','Karachi','Sindh','Pakistan','Family relocated to Karachi during her childhood; she lived most of her life there.','https://wordswithoutborders.org/contributors/view/sara-shagufta/','Words Without Borders contributor biography.')
 ) AS v(poet_name, place_type, city, region, country, notes, source_url, source_note)
-JOIN public.poets p ON p.name = v.poet_name;
+JOIN public.poets p ON p.name = v.poet_name
+ON CONFLICT DO NOTHING;
 
 -- Keep the existing legacy city field as a display fallback, while explicit fields remain authoritative.
 UPDATE public.poets
